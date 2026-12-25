@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Department of Posts • Indore Region — Dedicated Excel Report Upload Portal</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- SheetJS (XLSX) CDN for client-side Excel parsing & template generation -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
+
+  <style>
+    :root {
+      --bg-cream: #FFF8F4;
+      --border-soft: #F2DFD0;
+      --text-primary: #2D1810;
+      --text-muted: #7A4B3C;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-cream);
+      background-image:
+        radial-gradient(circle at 0% 0%, rgba(245, 124, 0, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 100% 10%, rgba(198, 40, 40, 0.07) 0%, transparent 42%),
+        radial-gradient(circle at 50% 100%, rgba(255, 224, 178, 0.25) 0%, transparent 50%);
+      min-height: 100vh;
+      color: var(--text-primary);
+    }
+
+    /* Signature Crimson-to-Orange Gradient Header with Subtle Geometric Pattern */
+    .header-gradient {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(105deg, #7A0000 0%, #C62828 48%, #F57C00 100%);
+      box-shadow: 0 18px 36px -12px rgba(122, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+    .header-gradient::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 88% 25%, rgba(255, 255, 255, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 12% 110%, rgba(255, 200, 120, 0.18) 0%, transparent 45%),
+        repeating-linear-gradient(
+          -45deg,
+          rgba(255, 255, 255, 0.035) 0px,
+          rgba(255, 255, 255, 0.035) 2px,
+          transparent 2px,
+          transparent 14px
+        );
+      pointer-events: none;
+    }
+
+    /* Glassmorphic Header Button */
+    .glass-btn {
+      background: rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.15);
+      transition: all 0.22s ease;
+    }
+    .glass-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
+    }
+
+    /* Upgraded KPI Summary Cards */
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+    }
+    .kpi-card:hover {
+      transform: translateY(-4px);
+    }
+    .kpi-card::after {
+      content: "";
+      position: absolute;
+      right: -20px;
+      bottom: -24px;
+      width: 96px;
+      height: 96px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.12);
+      pointer-events: none;
+    }
+    .kpi-crimson {
+      background: linear-gradient(135deg, #D32F2F 0%, #8E0000 100%);
+      box-shadow: 0 12px 24px -8px rgba(142, 0, 0, 0.38);
+    }
+    .kpi-emerald {
+      background: linear-gradient(135deg, #10B981 0%, #047857 100%);
+      box-shadow: 0 12px 24px -8px rgba(4, 120, 87, 0.36);
+    }
+    .kpi-royal {
+      background: linear-gradient(135deg, #4F46E5 0%, #1D4ED8 100%);
+      box-shadow: 0 12px 24px -8px rgba(29, 78, 216, 0.36);
+    }
+    .kpi-amber {
+      background: linear-gradient(135deg, #F59E0B 0%, #E65100 100%);
+      box-shadow: 0 12px 24px -8px rgba(230, 81, 0, 0.36);
+    }
+
+    /* Pill Navigation Bar */
+    .pill-active {
+      background: linear-gradient(100deg, #7A0000 0%, #C62828 52%, #F57C00 100%);
+      color: #FFFFFF;
+      border: 1px solid transparent;
+      box-shadow: 0 6px 14px -3px rgba(198, 40, 40, 0.36);
+    }
+    .pill-inactive {
+      background-color: #FFF8F4;
+      color: #6B2A1A;
+      border: 1px solid #F0D6C0;
+      transition: all 0.2s ease;
+    }
+    .pill-inactive:hover {
+      background-color: #FDECE0;
+      border-color: #E5B999;
+      transform: translateY(-1px);
+    }
+
+    /* Overview 3x2 Office Cards */
+    .office-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      box-shadow: 0 4px 14px -4px rgba(122, 75, 60, 0.08);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .office-card:hover {
+      transform: translateY(-4px);
+      border-color: #E3A07C;
+      box-shadow: 0 16px 28px -10px rgba(122, 0, 0, 0.14);
+    }
+
+    /* Smooth View Entrance */
+    .view-enter {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Animated Dropzone */
+    .dropzone {
+      border: 2px dashed #DFB699;
+      background: linear-gradient(180deg, #FFFBF7 0%, #FFF4EB 100%);
+      transition: all 0.22s ease;
+    }
+    .dropzone:hover {
+      border-color: #C62828;
+      background: linear-gradient(180deg, #FFF6EE 0%, #FFECDD 100%);
+    }
+    .dropzone-active {
+      border-color: #C62828 !important;
+      background: #FFEBDC !important;
+      transform: scale(1.008);
+      box-shadow: 0 0 0 4px rgba(198, 40, 40, 0.12);
+    }
+
+    /* Custom Scrollbars */
+    .custom-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #FFF4EC;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #DFB597;
+      border-radius: 999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: #C48A64;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-orange-200 selection:text-red-900">
+
+  <!-- Sleek Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Custom Delete Confirmation Modal (No native alert/confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#F2DFD0] space-y-4 view-enter">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+          </svg>
+        </div>
+        <div>
+          <h3 id="confirm-modal-title" class="text-base font-extrabold text-[#4A1C12]">Delete Report</h3>
+          <p class="text-xs text-[#8C5A4B]">This action cannot be undone.</p>
+        </div>
+      </div>
+      <p id="confirm-modal-message" class="text-sm text-[#6B3E31] leading-relaxed">Are you sure you want to remove this report from history?</p>
+      <div class="flex justify-end gap-2.5 pt-1">
+        <button onclick="closeConfirmModal()" class="pill-inactive px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">Cancel</button>
+        <button id="confirm-modal-ok" class="bg-rose-600 hover:bg-rose-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer transition-colors">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+
+    <!-- ==================== 1. SIGNATURE HEADER BANNER ==================== -->
+    <header class="header-gradient rounded-2xl sm:rounded-3xl p-5 sm:p-7 flex flex-col md:flex-row items-start md:items-center justify-between gap-5 text-white">
+      <div class="relative z-10 flex items-center gap-4 sm:gap-5">
+        <!-- Department Badge / Emblem -->
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#FFF8F4] shadow-lg flex items-center justify-center shrink-0 ring-4 ring-white/25">
+          <svg class="w-8 h-8 sm:w-9 sm:h-9 text-[#C62828]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 11v4m0 0l-2-2m2 2l2-2"/>
+          </svg>
+        </div>
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold tracking-widest uppercase text-amber-100 bg-black/15 px-2.5 py-0.5 rounded-full mb-1.5">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span>
+            Department of Posts &bull; Indore Region
+          </span>
+          <h1 class="text-xl sm:text-3xl font-extrabold tracking-tight leading-tight">
+            RMS &amp; Office Reports
+          </h1>
+          <p class="text-xs sm:text-sm font-medium text-amber-50/90 mt-0.5">
+            Dedicated Excel Report Upload Portal &bull; Parcel Hubs &bull; Mail Offices &bull; NSH Sets
+          </p>
+        </div>
+      </div>
+
+      <div class="relative z-10 flex flex-wrap items-center gap-2.5 shrink-0">
+        <button onclick="selectTab('overview')"
+          class="glass-btn text-white font-bold text-xs sm:text-sm px-4 sm:px-5 py-2.5 rounded-full flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          <span>Back to Portal</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== 2. 4 UPGRADED KPI CARDS ==================== -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <!-- KPI 1: Total Offices -->
+      <div class="kpi-card kpi-crimson rounded-2xl p-5 text-white flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-rose-100">Total Offices</p>
+          <p id="kpi-total-offices" class="text-3xl font-extrabold mt-1 leading-none">6</p>
+          <p class="text-xs text-rose-100/90 mt-2 font-medium">Dedicated Upload Units</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-white/95 text-[#8E0000] flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 2: Reports Uploaded -->
+      <div class="kpi-card kpi-emerald rounded-2xl p-5 text-white flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-100">Reports Uploaded</p>
+          <p id="kpi-reports-uploaded" class="text-3xl font-extrabold mt-1 leading-none">0</p>
+          <p id="kpi-active-units" class="text-xs text-emerald-100/90 mt-2 font-medium">0 / 6 Offices Active</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-white/95 text-[#047857] flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 3: Total Rows Parsed -->
+      <div class="kpi-card kpi-royal rounded-2xl p-5 text-white flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-100">Total Rows Parsed</p>
+          <p id="kpi-total-rows" class="text-3xl font-extrabold mt-1 leading-none">0</p>
+          <p class="text-xs text-indigo-100/90 mt-2 font-medium">Stored Locally in Browser</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-white/95 text-[#1D4ED8] flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18M9 6h6m-9 12h12a2 2 0 002-2V8a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- KPI 4: Last Updated -->
+      <div class="kpi-card kpi-amber rounded-2xl p-5 text-white flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-100">Last Updated</p>
+          <p id="kpi-last-updated" class="text-lg sm:text-xl font-extrabold mt-1.5 leading-snug truncate">No Uploads Yet</p>
+          <p id="kpi-last-office" class="text-xs text-amber-100/90 mt-1.5 font-medium truncate">Indore Region</p>
+        </div>
+        <div class="w-11 h-11 rounded-xl bg-white/95 text-[#E65100] flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. DEDICATED PILL NAVIGATION BAR ==================== -->
+    <nav class="bg-white/90 backdrop-blur-md rounded-2xl p-3 sm:p-3.5 shadow-sm border border-[#F2DFD0]">
+      <div id="pill-nav-container" class="flex flex-wrap gap-2">
+        <!-- Populated dynamically via JS -->
+      </div>
+    </nav>
+
+    <!-- ==================== 4. OVERVIEW VIEW (DEFAULT 3x2 GRID) ==================== -->
+    <main id="view-overview" class="view-enter space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 px-1">
+        <div>
+          <h2 class="text-lg sm:text-2xl font-extrabold text-[#4A1C12] tracking-tight">Select an Office Workspace</h2>
+          <p class="text-xs sm:text-sm text-[#7A4B3C] mt-0.5">Choose any of the 6 units below to upload Excel reports, preview sheets, and manage saved history.</p>
+        </div>
+        <span class="text-xs font-bold bg-white text-[#8E0000] px-3.5 py-1.5 rounded-full border border-[#F2DFD0] shadow-sm self-start sm:self-auto">
+          6 Dedicated Units &bull; Offline Ready
+        </span>
+      </div>
+
+      <div id="overview-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- 6 Office Cards rendered dynamically by JS -->
+      </div>
+    </main>
+
+    <!-- ==================== 5. DEDICATED OFFICE UPLOAD WORKSPACE ==================== -->
+    <main id="view-office" class="hidden view-enter space-y-5">
+      <!-- Office Header Banner -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#F2DFD0] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div id="office-header-icon" class="w-14 h-14 rounded-2xl text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+            📦
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h2 id="office-header-name" class="text-xl sm:text-2xl font-extrabold text-[#4A1C12]">Parcel Hub 1</h2>
+              <span id="office-header-badge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">Pending</span>
+            </div>
+            <p id="office-header-subtitle" class="text-xs sm:text-sm text-[#7A4B3C] font-medium mt-0.5">Dedicated Excel Report Upload Facility &bull; Indore Region</p>
+          </div>
+        </div>
+        <button onclick="selectTab('overview')"
+          class="pill-inactive px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+          </svg>
+          <span>Back to Overview</span>
+        </button>
+      </section>
+
+      <!-- Upload & Metadata Card -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#F2DFD0] space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#F4E3D6] pb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-[#4A1C12]">Upload Excel Report</h3>
+            <p class="text-xs text-[#7A4B3C]">Enter report details and drop or browse your <strong>.xlsx, .xls, or .csv</strong> file below.</p>
+          </div>
+          <button onclick="downloadSampleTemplate()"
+            class="bg-[#FFF8F4] hover:bg-[#FDECE0] border border-[#E6C0A2] text-[#8E0000] px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer transition-all self-start sm:self-auto shadow-sm">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4"/>
+            </svg>
+            <span>Download Sample Template (.xlsx)</span>
+          </button>
+        </div>
+
+        <!-- Metadata Row -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 bg-[#FFF8F4] p-4 rounded-2xl border border-[#F2DFD0]">
+          <div>
+            <label for="meta-date" class="block text-[11px] font-bold uppercase tracking-wider text-[#6B2A1A] mb-1.5">Report Date</label>
+            <input id="meta-date" type="date"
+              class="w-full rounded-xl border border-[#E8CBB3] bg-white px-3.5 py-2.5 text-sm font-medium text-[#2D1810] focus:outline-none focus:ring-2 focus:ring-orange-400 transition-shadow" />
+          </div>
+          <div>
+            <label for="meta-shift" class="block text-[11px] font-bold uppercase tracking-wider text-[#6B2A1A] mb-1.5">Shift / Set</label>
+            <select id="meta-shift"
+              class="w-full rounded-xl border border-[#E8CBB3] bg-white px-3.5 py-2.5 text-sm font-medium text-[#2D1810] focus:outline-none focus:ring-2 focus:ring-orange-400 transition-shadow">
+              <option value="Set 1 (Morning)">Set 1 (Morning)</option>
+              <option value="Set 2 (Evening)">Set 2 (Evening)</option>
+              <option value="Night Shift">Night Shift</option>
+              <option value="Consolidated Day">Consolidated Day</option>
+            </select>
+          </div>
+          <div>
+            <label for="meta-remarks" class="block text-[11px] font-bold uppercase tracking-wider text-[#6B2A1A] mb-1.5">Prepared By / Remarks</label>
+            <input id="meta-remarks" type="text" placeholder="e.g., Supervisor — Verified"
+              class="w-full rounded-xl border border-[#E8CBB3] bg-white px-3.5 py-2.5 text-sm font-medium text-[#2D1810] focus:outline-none focus:ring-2 focus:ring-orange-400 transition-shadow" />
+          </div>
+        </div>
+
+        <!-- Stylish Drag & Drop Zone -->
+        <div id="dropzone" onclick="document.getElementById('excel-input').click()"
+          class="dropzone rounded-2xl p-8 sm:p-10 text-center cursor-pointer">
+          <input id="excel-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileInput(event)" />
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-[#7A0000] via-[#C62828] to-[#F57C00] text-white flex items-center justify-center shadow-lg mb-4">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
+            </svg>
+          </div>
+          <p class="text-sm sm:text-base font-extrabold text-[#4A1C12]">
+            Drag &amp; drop Excel file for <span id="dropzone-office-name" class="text-[#C62828]">Parcel Hub 1</span>
+          </p>
+          <p class="text-xs sm:text-sm text-[#7A4B3C] mt-1">
+            or <span class="text-[#C62828] font-bold underline decoration-2 underline-offset-2">click to browse</span> from your computer
+          </p>
+          <div class="inline-flex flex-wrap justify-center gap-2 mt-4">
+            <span class="text-[11px] font-bold bg-white px-2.5 py-1 rounded-full border border-[#F0D6C0] text-[#7A4B3C]">.XLSX</span>
+            <span class="text-[11px] font-bold bg-white px-2.5 py-1 rounded-full border border-[#F0D6C0] text-[#7A4B3C]">.XLS</span>
+            <span class="text-[11px] font-bold bg-white px-2.5 py-1 rounded-full border border-[#F0D6C0] text-[#7A4B3C]">.CSV</span>
+          </div>
+        </div>
+
+        <!-- Live Excel Preview Section -->
+        <div id="preview-section" class="hidden space-y-4 pt-2 border-t border-[#F4E3D6]">
+          <!-- File Summary Bar -->
+          <div class="bg-[#FFF6EE] rounded-2xl p-4 border border-[#F0D6C0] flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-extrabold text-xs shrink-0 shadow-sm">
+                XLS
+              </div>
+              <div class="min-w-0">
+                <p id="preview-filename" class="text-sm font-extrabold text-[#3D1D14] truncate">report.xlsx</p>
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[#7A4B3C] mt-0.5">
+                  <span>Size: <strong id="preview-size">0 KB</strong></span>
+                  <span>Sheet: <strong id="preview-sheet">Sheet1</strong></span>
+                  <span>Data Rows: <strong id="preview-rowcount">0</strong></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+              <select id="sheet-select" onchange="onSheetSelectChange()"
+                class="hidden rounded-xl border border-[#E8CBB3] bg-white px-3 py-2 text-xs font-bold text-[#4A1C12] focus:outline-none focus:ring-2 focus:ring-orange-400">
+              </select>
+              <button onclick="clearPreview()"
+                class="bg-white border border-[#E8CBB3] text-[#7A4B3C] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer transition-all">
+                Clear
+              </button>
+              <button id="save-report-btn" onclick="saveCurrentReport()"
+                class="pill-active px-5 py-2.5 rounded-xl text-xs font-bold cursor-pointer hover:opacity-95 active:scale-95 transition-all">
+                ✓ Save Report
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Pagination Controls -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="relative w-full sm:w-80">
+              <input id="preview-search" type="text" oninput="onSearchPreview()" placeholder="Search rows in preview..."
+                class="w-full rounded-xl border border-[#E8CBB3] bg-[#FFF8F4] pl-9 pr-3.5 py-2 text-xs font-medium text-[#2D1810] focus:outline-none focus:ring-2 focus:ring-orange-400" />
+              <svg class="w-4 h-4 text-[#9C7060] absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+              </svg>
+            </div>
+            <div class="flex items-center gap-3 text-xs font-semibold text-[#7A4B3C]">
+              <span id="preview-showing-info">Showing 0 rows</span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="changePreviewPage(-1)" class="px-3 py-1.5 rounded-lg bg-[#FFF5EB] border border-[#E8CBB3] hover:bg-[#FDE9D7] cursor-pointer transition-colors">&lsaquo; Prev</button>
+                <span id="preview-page-num" class="px-1.5 font-bold text-[#4A1C12]">1 / 1</span>
+                <button onclick="changePreviewPage(1)" class="px-3 py-1.5 rounded-lg bg-[#FFF5EB] border border-[#E8CBB3] hover:bg-[#FDE9D7] cursor-pointer transition-colors">Next &rsaquo;</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scrollable Preview Table -->
+          <div class="overflow-auto custom-scroll max-h-[420px] rounded-xl border border-[#F0D6C0] shadow-inner bg-white">
+            <table id="preview-table" class="w-full text-left border-collapse text-xs">
+              <!-- Populated dynamically via JS -->
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Per-Office Upload History -->
+      <section class="bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-[#F2DFD0]">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-[#4A1C12]">Upload History</h3>
+            <p class="text-xs text-[#7A4B3C]">Saved locally in your browser exclusively for <strong id="history-office-name" class="text-[#8E0000]">Parcel Hub 1</strong>.</p>
+          </div>
+          <span id="history-count-badge" class="text-xs font-bold bg-[#FFF5EB] text-[#8E0000] px-3 py-1 rounded-full border border-[#F0D6C0] self-start sm:self-auto">
+            0 Reports
+          </span>
+        </div>
+
+        <div id="history-empty" class="text-center py-9 bg-[#FFF8F4] rounded-2xl border border-dashed border-[#E8CBB3]">
+          <div class="w-12 h-12 mx-auto rounded-xl bg-white border border-[#F2DFD0] text-[#C62828] flex items-center justify-center mb-2.5 shadow-sm">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+            </svg>
+          </div>
+          <p class="text-sm font-bold text-[#6B3E31]">No reports uploaded for this office yet.</p>
+          <p class="text-xs text-[#9C7060] mt-1">Upload an Excel file above and click Save to build its history.</p>
+        </div>
+
+        <div id="history-table-wrap" class="hidden overflow-x-auto custom-scroll rounded-xl border border-[#F0D6C0]">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-[#FFF2E6] text-[#6B2A1A] text-[11px] uppercase tracking-wider">
+                <th class="py-3 px-4 font-bold">Filename</th>
+                <th class="py-3 px-4 font-bold">Report Date</th>
+                <th class="py-3 px-4 font-bold">Shift / Set</th>
+                <th class="py-3 px-4 font-bold">Rows</th>
+                <th class="py-3 px-4 font-bold">Remarks</th>
+                <th class="py-3 px-4 font-bold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="divide-y divide-[#F5E4D6] bg-white">
+              <!-- Populated dynamically via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-xs font-medium text-[#8C5A4B] py-4">
+      Department of Posts &bull; Indore Region &mdash; RMS &amp; Office Reports Upload Portal
+    </footer>
+  </div>
+
+  <script>
+    // ==================== OFFICE CONFIGURATION ====================
+    const OFFICES = [
+      {
+        id: 'parcel-hub-1',
+        name: 'Parcel Hub 1',
+        subtitle: 'Parcel Processing & Hub Ops',
+        icon: '📦',
+        gradient: 'from-[#C62828] to-[#8E0000]',
+        pillBg: 'bg-red-50 text-red-700 border-red-200',
+        storageKey: 'dop_indore_excel_parcel_hub_1'
+      },
+      {
+        id: 'parcel-hub-2',
+        name: 'Parcel Hub 2',
+        subtitle: 'Parcel Dispatch & Sorting',
+        icon: '🚚',
+        gradient: 'from-[#EA580C] to-[#C2410C]',
+        pillBg: 'bg-orange-50 text-orange-700 border-orange-200',
+        storageKey: 'dop_indore_excel_parcel_hub_2'
+      },
+      {
+        id: 'mail-office-1',
+        name: 'Mail Office 1',
+        subtitle: 'RMS Mail Office Operations',
+        icon: '✉️',
+        gradient: 'from-[#2563EB] to-[#1D4ED8]',
+        pillBg: 'bg-blue-50 text-blue-700 border-blue-200',
+        storageKey: 'dop_indore_excel_mail_office_1'
+      },
+      {
+        id: 'mail-office-2',
+        name: 'Mail Office 2',
+        subtitle: 'RMS Transit & Bag Dispatch',
+        icon: '🏤',
+        gradient: 'from-[#059669] to-[#047857]',
+        pillBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        storageKey: 'dop_indore_excel_mail_office_2'
+      },
+      {
+        id: 'nsh-set-1',
+        name: 'NSH Set 1',
+        subtitle: 'National Sorting Hub • Set 1',
+        icon: '⚡',
+        gradient: 'from-[#7C3AED] to-[#5B21B6]',
+        pillBg: 'bg-violet-50 text-violet-700 border-violet-200',
+        storageKey: 'dop_indore_excel_nsh_set_1'
+      },
+      {
+        id: 'nsh-set-2',
+        name: 'NSH Set 2',
+        subtitle: 'National Sorting Hub • Set 2',
+        icon: '🗂️',
+        gradient: 'from-[#0D9488] to-[#0F766E]',
+        pillBg: 'bg-teal-50 text-teal-700 border-teal-200',
+        storageKey: 'dop_indore_excel_nsh_set_2'
+      }
+    ];
+
+    const PREVIEW_PAGE_SIZE = 20;
+
+    // ==================== STATE ====================
+    let activeTab = 'overview'; // Default active tab: 'overview' | office.id
+    let currentOffice = OFFICES[0];
+    let currentWorkbook = null;
+    let currentFileMeta = null;
+    let rawHeaders = [];
+    let rawDataRows = [];
+    let filteredRows = [];
+    let currentPage = 1;
+
+    // ==================== INITIALIZATION ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('meta-date').value = new Date().toISOString().split('T')[0];
+      setupDropzone();
+      refreshUI();
+    });
+
+    function refreshUI() {
+      updateKPIs();
+      renderPillNav();
+      renderOverviewGrid();
+      if (activeTab !== 'overview') {
+        renderOfficeHistory();
+      }
+    }
+
+    // ==================== LOCAL STORAGE HELPERS ====================
+    function getOfficeReports(officeId) {
+      const office = OFFICES.find(o => o.id === officeId);
+      if (!office) return [];
+      try {
+        return JSON.parse(localStorage.getItem(office.storageKey) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveOfficeReports(officeId, list) {
+      const office = OFFICES.find(o => o.id === officeId);
+      if (!office) return;
+      try {
+        localStorage.setItem(office.storageKey, JSON.stringify(list));
+      } catch (e) {
+        showToast('Browser storage limit reached. Please delete old reports.', 'error');
+      }
+    }
+
+    // ==================== KPIs ====================
+    function updateKPIs() {
+      let totalReports = 0;
+      let activeUnits = 0;
+      let totalRows = 0;
+      let latestTimestamp = null;
+      let latestLabel = 'No Uploads Yet';
+      let latestOfficeName = 'Indore Region';
+
+      OFFICES.forEach(office => {
+        const list = getOfficeReports(office.id);
+        if (list.length > 0) {
+          activeUnits++;
+          totalReports += list.length;
+          list.forEach(r => {
+            totalRows += Number(r.rowCount || 0);
+            if (!latestTimestamp || r.timestamp > latestTimestamp) {
+              latestTimestamp = r.timestamp;
+              latestLabel = r.uploadedAt;
+              latestOfficeName = `Latest: ${office.name}`;
+            }
+          });
+        }
+      });
+
+      document.getElementById('kpi-total-offices').textContent = OFFICES.length;
+      document.getElementById('kpi-reports-uploaded').textContent = totalReports;
+      document.getElementById('kpi-active-units').textContent = `${activeUnits} / ${OFFICES.length} Offices Active`;
+      document.getElementById('kpi-total-rows').textContent = totalRows.toLocaleString('en-IN');
+      document.getElementById('kpi-last-updated').textContent = latestLabel;
+      document.getElementById('kpi-last-office').textContent = latestOfficeName;
+    }
+
+    // ==================== PILL NAVIGATION ====================
+    function renderPillNav() {
+      const container = document.getElementById('pill-nav-container');
+
+      const overviewPill = `
+        <button onclick="selectTab('overview')"
+          class="${activeTab === 'overview' ? 'pill-active' : 'pill-inactive'} px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 cursor-pointer">
+          <span>🏠</span>
+          <span>Overview</span>
+        </button>
+      `;
+
+      const officePills = OFFICES.map(office => {
+        const count = getOfficeReports(office.id).length;
+        const isActive = activeTab === office.id;
+        return `
+          <button onclick="selectTab('${office.id}')"
+            class="${isActive ? 'pill-active' : 'pill-inactive'} px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
+            <span>${office.icon}</span>
+            <span>${office.name}</span>
+            ${count > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full font-extrabold ${isActive ? 'bg-white/25 text-white' : 'bg-emerald-100 text-emerald-800'}">${count}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = overviewPill + officePills;
+    }
+
+    function selectTab(tabId) {
+      activeTab = tabId;
+      renderPillNav();
+
+      const viewOverview = document.getElementById('view-overview');
+      const viewOffice = document.getElementById('view-office');
+
+      if (tabId === 'overview') {
+        viewOffice.classList.add('hidden');
+        viewOverview.classList.remove('hidden');
+        renderOverviewGrid();
+      } else {
+        const office = OFFICES.find(o => o.id === tabId);
+        if (!office) return;
+        currentOffice = office;
+
+        viewOverview.classList.add('hidden');
+        viewOffice.classList.remove('hidden');
+
+        // Update Workspace Header & Accent Icon
+        const iconBox = document.getElementById('office-header-icon');
+        iconBox.textContent = office.icon;
+        iconBox.className = `w-14 h-14 rounded-2xl bg-gradient-to-br ${office.gradient} text-white flex items-center justify-center text-2xl shadow-md shrink-0`;
+
+        document.getElementById('office-header-name').textContent = office.name;
+        document.getElementById('office-header-subtitle').textContent = `${office.subtitle} • Indore Region`;
+        document.getElementById('dropzone-office-name').textContent = office.name;
+        document.getElementById('save-report-btn').textContent = `✓ Save to ${office.name}`;
+        document.getElementById('history-office-name').textContent = office.name;
+
+        clearPreview(true);
+        renderOfficeHistory();
+      }
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== OVERVIEW 3x2 GRID ====================
+    function renderOverviewGrid() {
+      const grid = document.getElementById('overview-grid');
+      grid.innerHTML = OFFICES.map(office => {
+        const list = getOfficeReports(office.id);
+        const hasUpload = list.length > 0;
+        const latest = hasUpload ? list[0] : null;
+        const totalRows = list.reduce((sum, r) => sum + Number(r.rowCount || 0), 0);
+
+        return `
+          <div class="office-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-4">
+              <!-- Card Header -->
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3.5">
+                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${office.gradient} text-white flex items-center justify-center text-2xl shadow-md shrink-0">
+                    ${office.icon}
+                  </div>
+                  <div>
+                    <h3 class="text-base font-extrabold text-[#4A1C12] leading-tight">${office.name}</h3>
+                    <p class="text-xs font-medium text-[#8C5A4B] mt-0.5">${office.subtitle}</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-1 rounded-full shrink-0 border ${
+                  hasUpload ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'
+                }">
+                  ${hasUpload ? 'Uploaded' : 'Pending'}
+                </span>
+              </div>
+
+              <!-- Card Details Box -->
+              <div class="bg-[#FFF8F4] rounded-xl p-3.5 border border-[#F2DFD0] text-xs space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[#8C5A4B] font-medium">Latest File:</span>
+                  <span class="font-bold text-[#3D1D14] truncate max-w-[165px]" title="${latest ? escapeHtml(latest.name) : 'None'}">
+                    ${latest ? escapeHtml(latest.name) : 'No file uploaded'}
+                  </span>
+                </div>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[#8C5A4B] font-medium">Reports / Rows:</span>
+                  <span class="font-bold text-[#1D4ED8]">
+                    ${list.length} file${list.length === 1 ? '' : 's'} &bull; ${totalRows.toLocaleString('en-IN')} rows
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- CTA Button -->
+            <button onclick="selectTab('${office.id}')"
+              class="w-full group bg-gradient-to-r ${office.gradient} text-white py-2.5 px-4 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-pointer shadow-sm hover:shadow-md active:scale-[0.98] transition-all">
+              <span>Open Upload Workspace</span>
+              <span class="transition-transform group-hover:translate-x-1">&rarr;</span>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== DRAG & DROP + SHEETJS PARSING ====================
+    function setupDropzone() {
+      const dz = document.getElementById('dropzone');
+      ['dragenter', 'dragover'].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.add('dropzone-active');
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          e.stopPropagation();
+          dz.classList.remove('dropzone-active');
+        });
+      });
+      dz.addEventListener('drop', e => {
+        const files = e.dataTransfer.files;
+        if (files && files.length > 0) {
+          parseExcelFile(files[0]);
+        }
+      });
+    }
+
+    function handleFileInput(event) {
+      const file = event.target.files[0];
+      if (file) parseExcelFile(file);
+    }
+
+    function parseExcelFile(file) {
+      const validExts = ['.xlsx', '.xls', '.csv'];
+      const ext = file.name.slice(file.name.lastIndexOf('.')).toLowerCase();
+      if (!validExts.includes(ext)) {
+        showToast('Invalid file type! Please upload .xlsx, .xls, or .csv.', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          currentWorkbook = workbook;
+
+          currentFileMeta = {
+            name: file.name,
+            size: formatBytes(file.size),
+            sheetNames: workbook.SheetNames,
+            selectedSheet: workbook.SheetNames[0]
+          };
+
+          const sheetSelect = document.getElementById('sheet-select');
+          if (workbook.SheetNames.length > 1) {
+            sheetSelect.innerHTML = workbook.SheetNames
+              .map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`)
+              .join('');
+            sheetSelect.classList.remove('hidden');
+          } else {
+            sheetSelect.classList.add('hidden');
+          }
+
+          loadSheet(workbook.SheetNames[0]);
+          document.getElementById('preview-section').classList.remove('hidden');
+          showToast(`Parsed "${file.name}" successfully!`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Unable to read file. Please check that it is a valid Excel/CSV file.', 'error');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function onSheetSelectChange() {
+      const selected = document.getElementById('sheet-select').value;
+      if (currentWorkbook && selected) {
+        currentFileMeta.selectedSheet = selected;
+        loadSheet(selected);
+      }
+    }
+
+    function loadSheet(sheetName) {
+      const ws = currentWorkbook.Sheets[sheetName];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+
+      rawHeaders = rows.length > 0 ? rows[0].map((h, i) => String(h || `Column ${i + 1}`)) : [];
+      rawDataRows = rows.length > 1 ? rows.slice(1) : [];
+      filteredRows = [...rawDataRows];
+      currentPage = 1;
+
+      document.getElementById('preview-search').value = '';
+      document.getElementById('preview-filename').textContent = currentFileMeta.name;
+      document.getElementById('preview-size').textContent = currentFileMeta.size;
+      document.getElementById('preview-sheet').textContent = sheetName;
+      document.getElementById('preview-rowcount').textContent = rawDataRows.length.toLocaleString('en-IN');
+
+      renderPreviewTable();
+    }
+
+    function onSearchPreview() {
+      const q = document.getElementById('preview-search').value.trim().toLowerCase();
+      filteredRows = !q
+        ? [...rawDataRows]
+        : rawDataRows.filter(row => row.some(cell => String(cell ?? '').toLowerCase().includes(q)));
+      currentPage = 1;
+      renderPreviewTable();
+    }
+
+    function changePreviewPage(delta) {
+      const totalPages = Math.max(1, Math.ceil(filteredRows.length / PREVIEW_PAGE_SIZE));
+      const next = currentPage + delta;
+      if (next >= 1 && next <= totalPages) {
+        currentPage = next;
+        renderPreviewTable();
+      }
+    }
+
+    function renderPreviewTable() {
+      const table = document.getElementById('preview-table');
+      if (rawHeaders.length === 0) {
+        table.innerHTML = `<tr><td class="p-6 text-center text-[#8C5A4B]">No data found in this sheet.</td></tr>`;
+        document.getElementById('preview-showing-info').textContent = '0 rows';
+        document.getElementById('preview-page-num').textContent = '1 / 1';
+        return;
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filteredRows.length / PREVIEW_PAGE_SIZE));
+      const start = (currentPage - 1) * PREVIEW_PAGE_SIZE;
+      const pageRows = filteredRows.slice(start, start + PREVIEW_PAGE_SIZE);
+
+      document.getElementById('preview-showing-info').textContent =
+        filteredRows.length === 0
+          ? 'Showing 0 rows'
+          : `Showing ${start + 1}–${Math.min(start + PREVIEW_PAGE_SIZE, filteredRows.length)} of ${filteredRows.length} rows`;
+      document.getElementById('preview-page-num').textContent = `${currentPage} / ${totalPages}`;
+
+      const thead = `
+        <thead class="sticky top-0 bg-[#FFF2E6] text-[#6B2A1A] z-10 shadow-sm">
+          <tr>
+            <th class="py-2.5 px-3 font-bold border-b border-r border-[#F0D6C0] w-12 text-center">#</th>
+            ${rawHeaders.map(h => `<th class="py-2.5 px-3 font-bold border-b border-r border-[#F0D6C0] whitespace-nowrap">${escapeHtml(h)}</th>`).join('')}
+          </tr>
+        </thead>
+      `;
+
+      const tbody = `
+        <tbody class="divide-y divide-[#F5E4D6]">
+          ${pageRows.length === 0
+            ? `<tr><td colspan="${rawHeaders.length + 1}" class="py-8 text-center text-[#8C5A4B]">No rows match your search filter.</td></tr>`
+            : pageRows.map((row, idx) => `
+                <tr class="${idx % 2 === 1 ? 'bg-[#FFFBF7]' : 'bg-white'} hover:bg-[#FFF0E5] transition-colors">
+                  <td class="py-2 px-3 border-r border-[#F5E4D6] text-center text-[#9C7060] font-semibold">${start + idx + 1}</td>
+                  ${rawHeaders.map((_, ci) => `<td class="py-2 px-3 border-r border-[#F5E4D6] text-[#2D1810] whitespace-nowrap">${escapeHtml(String(row[ci] ?? ''))}</td>`).join('')}
+                </tr>
+              `).join('')
+          }
+        </tbody>
+      `;
+
+      table.innerHTML = thead + tbody;
+    }
+
+    function clearPreview(silent = false) {
+      currentWorkbook = null;
+      currentFileMeta = null;
+      rawHeaders = [];
+      rawDataRows = [];
+      filteredRows = [];
+      document.getElementById('excel-input').value = '';
+      document.getElementById('preview-section').classList.add('hidden');
+      document.getElementById('preview-table').innerHTML = '';
+      if (!silent) showToast('Preview cleared.', 'info');
+    }
+
+    // ==================== SAVE & PER-OFFICE HISTORY ====================
+    function saveCurrentReport() {
+      if (!currentFileMeta || rawHeaders.length === 0) {
+        showToast('Please upload an Excel file first.', 'error');
+        return;
+      }
+
+      const reportDate = document.getElementById('meta-date').value || new Date().toISOString().split('T')[0];
+      const shift = document.getElementById('meta-shift').value || 'Set 1 (Morning)';
+      const remarks = document.getElementById('meta-remarks').value.trim() || '—';
+
+      const record = {
+        id: Date.now(),
+        timestamp: Date.now(),
+        name: currentFileMeta.name,
+        size: currentFileMeta.size,
+        sheet: currentFileMeta.selectedSheet,
+        rowCount: rawDataRows.length,
+        reportDate,
+        shift,
+        remarks,
+        uploadedAt: new Date().toLocaleString('en-IN', {
+          day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+        }),
+        headers: rawHeaders,
+        previewRows: rawDataRows.slice(0, 100)
+      };
+
+      const list = getOfficeReports(currentOffice.id);
+      list.unshift(record);
+      saveOfficeReports(currentOffice.id, list);
+
+      document.getElementById('meta-remarks').value = '';
+      refreshUI();
+      showToast(`Saved "${record.name}" to ${currentOffice.name}!`, 'success');
+    }
+
+    function renderOfficeHistory() {
+      const list = getOfficeReports(currentOffice.id);
+      const badgeHeader = document.getElementById('office-header-badge');
+      const countBadge = document.getElementById('history-count-badge');
+      const emptyEl = document.getElementById('history-empty');
+      const wrapEl = document.getElementById('history-table-wrap');
+      const tbody = document.getElementById('history-tbody');
+
+      if (list.length > 0) {
+        badgeHeader.textContent = 'Uploaded';
+        badgeHeader.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200';
+      } else {
+        badgeHeader.textContent = 'Pending';
+        badgeHeader.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200';
+      }
+
+      countBadge.textContent = `${list.length} ${list.length === 1 ? 'Report' : 'Reports'}`;
+
+      if (list.length === 0) {
+        emptyEl.classList.remove('hidden');
+        wrapEl.classList.add('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      wrapEl.classList.remove('hidden');
+
+      tbody.innerHTML = list.map(item => `
+        <tr class="hover:bg-[#FFF8F4] transition-colors">
+          <td class="py-3 px-4 font-bold text-[#4A1C12] max-w-[210px] truncate" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</td>
+          <td class="py-3 px-4 text-[#7A4B3C] text-xs whitespace-nowrap">${escapeHtml(item.reportDate)}</td>
+          <td class="py-3 px-4 text-[#7A4B3C] text-xs whitespace-nowrap">${escapeHtml(item.shift || '—')}</td>
+          <td class="py-3 px-4 text-xs font-bold text-[#1D4ED8] whitespace-nowrap">${Number(item.rowCount).toLocaleString('en-IN')} rows</td>
+          <td class="py-3 px-4 text-[#7A4B3C] text-xs max-w-[180px] truncate" title="${escapeHtml(item.remarks)}">${escapeHtml(item.remarks)}</td>
+          <td class="py-3 px-4 text-right whitespace-nowrap space-x-2">
+            <button onclick="reopenHistoryPreview(${item.id})" class="text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 px-2.5 py-1 rounded-lg cursor-pointer transition-colors">Preview</button>
+            <button onclick="confirmDeleteReport(${item.id}, '${escapeHtml(item.name).replace(/'/g, "\\'")}')" class="text-xs font-bold text-rose-700 bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg cursor-pointer transition-colors">Delete</button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function reopenHistoryPreview(reportId) {
+      const list = getOfficeReports(currentOffice.id);
+      const item = list.find(r => r.id === reportId);
+      if (!item || !item.headers || !item.previewRows) {
+        showToast('No preview snapshot available for this report.', 'info');
+        return;
+      }
+
+      currentFileMeta = {
+        name: item.name,
+        size: item.size,
+        selectedSheet: item.sheet
+      };
+      rawHeaders = item.headers;
+      rawDataRows = item.previewRows;
+      filteredRows = [...rawDataRows];
+      currentPage = 1;
+
+      document.getElementById('sheet-select').classList.add('hidden');
+      document.getElementById('preview-filename').textContent = `${item.name} (Saved Snapshot)`;
+      document.getElementById('preview-size').textContent = item.size;
+      document.getElementById('preview-sheet').textContent = item.sheet;
+      document.getElementById('preview-rowcount').textContent = item.rowCount.toLocaleString('en-IN');
+      document.getElementById('preview-search').value = '';
+
+      document.getElementById('preview-section').classList.remove('hidden');
+      renderPreviewTable();
+      document.getElementById('preview-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      showToast(`Previewing "${item.name}".`, 'info');
+    }
+
+    function confirmDeleteReport(reportId, fileName) {
+      document.getElementById('confirm-modal-title').textContent = 'Delete Report?';
+      document.getElementById('confirm-modal-message').textContent = `Remove "${fileName}" from ${currentOffice.name} history?`;
+      document.getElementById('confirm-modal-ok').onclick = () => {
+        const list = getOfficeReports(currentOffice.id).filter(r => r.id !== reportId);
+        saveOfficeReports(currentOffice.id, list);
+        closeConfirmModal();
+        refreshUI();
+        showToast(`Deleted "${fileName}".`, 'info');
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    // ==================== OFFICE-SPECIFIC SAMPLE TEMPLATE ====================
+    function downloadSampleTemplate() {
+      const id = currentOffice.id;
+      const officeName = currentOffice.name;
+      let sampleData = [];
+
+      if (id.startsWith('parcel-hub')) {
+        sampleData = [
+          { 'Date': '2026-12-25', 'Office': officeName, 'Parcels Received': 650, 'Parcels Dispatched': 640, 'Bags Processed': 42, 'Pending': 10, 'Remarks': 'Normal Operations' },
+          { 'Date': '2026-12-24', 'Office': officeName, 'Parcels Received': 710, 'Parcels Dispatched': 705, 'Bags Processed': 46, 'Pending': 5, 'Remarks': 'Peak Dispatch' }
+        ];
+      } else if (id.startsWith('mail-office')) {
+        sampleData = [
+          { 'Date': '2026-12-25', 'Office': officeName, 'Articles Received': 1420, 'Articles Dispatched': 1410, 'Pending': 10, 'Bag Count': 28, 'Remarks': 'Shift Verified' },
+          { 'Date': '2026-12-24', 'Office': officeName, 'Articles Received': 1580, 'Articles Dispatched': 1580, 'Pending': 0, 'Bag Count': 31, 'Remarks': 'All Clear' }
+        ];
+      } else {
+        sampleData = [
+          { 'Date': '2026-12-25', 'Office': officeName, 'Speed Post': 2150, 'Registered Post': 840, 'Bag Weight (Kg)': 425, 'Mis-sent': 2, 'Remarks': 'NSH Sorting Complete' },
+          { 'Date': '2026-12-24', 'Office': officeName, 'Speed Post': 2310, 'Registered Post': 890, 'Bag Weight (Kg)': 458, 'Mis-sent': 1, 'Remarks': 'High Accuracy' }
+        ];
+      }
+
+      const ws = XLSX.utils.json_to_sheet(sampleData);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, 'Statistics');
+      const fileName = `${officeName.replace(/\s+/g, '_')}_Template.xlsx`;
+      XLSX.writeFile(wb, fileName);
+      showToast(`Downloaded template: ${fileName}`, 'success');
+    }
+
+    // ==================== UTILITIES ====================
+    function formatBytes(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / 1048576).toFixed(2) + ' MB';
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styleMap = {
+        success: 'bg-emerald-700 border-emerald-500/40',
+        error: 'bg-rose-700 border-rose-500/40',
+        info: 'bg-[#7A0000] border-orange-400/40'
+      };
+      toast.className = `${styleMap[type] || styleMap.info} border text-white text-xs sm:text-sm font-semibold px-4 py-3 rounded-xl shadow-xl pointer-events-auto flex items-center gap-2 transition-all duration-300 opacity-0 translate-y-2`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+  </script>
+</body>
+</html>
