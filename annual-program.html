@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Annual Program — Department of Posts • Indore Region</title>
+  <style>
+    :root {
+      --crimson-dark: #7A0000;
+      --crimson: #C62828;
+      --orange: #F57C00;
+      --bg: #FFF8F4;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #F1E0D6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .hero {
+      background: linear-gradient(120deg, var(--crimson-dark), var(--crimson) 52%, var(--orange));
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 12px 28px rgba(122, 0, 0, 0.18);
+    }
+    .hero-sub { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.9; }
+    .hero h1 { font-size: 28px; margin-top: 4px; }
+    .hero p { opacity: 0.95; font-size: 14px; }
+    .btn-back {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .kpi {
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+    .kpi small { display: block; font-size: 11px; letter-spacing: 0.08em; opacity: 0.9; }
+    .kpi strong { font-size: 24px; display: block; margin: 4px 0; }
+    .kpi span { font-size: 12px; opacity: 0.92; }
+    .kpi-red { background: linear-gradient(135deg, #D32F2F, #9A0007); }
+    .kpi-green { background: linear-gradient(135deg, #0F9D58, #0B6E3E); }
+    .kpi-blue { background: linear-gradient(135deg, #3949AB, #1E88E5); }
+    .kpi-amber { background: linear-gradient(135deg, #F57C00, #EF6C00); }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 18px;
+      box-shadow: 0 6px 20px rgba(31, 41, 55, 0.05);
+    }
+    .subtabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .subtab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab-btn.active {
+      background: linear-gradient(120deg, var(--crimson), var(--orange));
+      color: #fff;
+      border-color: transparent;
+    }
+    .office-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .office-card {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      background: #FFFCFA;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .office-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(198, 40, 40, 0.12);
+    }
+    .office-card h3 { font-size: 17px; color: var(--crimson-dark); }
+    .office-card p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .office-cta {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--orange);
+    }
+    .survey-box {
+      border: 1px dashed #E5B89E;
+      border-radius: 14px;
+      padding: 20px;
+      background: #FFFBF8;
+    }
+    .survey-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .survey-grid input, .survey-grid select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #D1D5DB;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn-primary {
+      margin-top: 14px;
+      background: linear-gradient(120deg, var(--crimson), var(--orange));
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .notice { margin-top: 10px; font-size: 13px; color: #0B6E3E; font-weight: 600; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <div class="hero-sub">Department of Posts • Indore Region</div>
+        <h1>Annual Program</h1>
+        <p>Statistics • Live Mail Survey Preparation</p>
+      </div>
+      <a class="btn-back" href="./rms-reports.html">&larr; Back to RMS Reports</a>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi kpi-red">
+        <small>Annual Program</small>
+        <strong>Active</strong>
+        <span>FY 2026-27 Plan</span>
+      </div>
+      <div class="kpi kpi-green">
+        <small>Units Covered</small>
+        <strong>6</strong>
+        <span>Parcel Hubs, Mail &amp; NSH</span>
+      </div>
+      <div class="kpi kpi-blue">
+        <small>Survey Module</small>
+        <strong>Ready</strong>
+        <span>Live Mail Survey</span>
+      </div>
+      <div class="kpi kpi-amber">
+        <small>Last Updated</small>
+        <strong>25 Dec 2026</strong>
+        <span>Indore Region</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="subtabs">
+        <button class="subtab-btn active" id="btnStats" type="button">Statistics</button>
+        <button class="subtab-btn" id="btnSurvey" type="button">Live Mail Survey</button>
+      </div>
+
+      <div id="statisticsView">
+        <p style="color: var(--muted); font-size: 14px;">
+          Select a unit to open its dedicated Excel report upload page:
+        </p>
+        <div class="office-grid">
+          <a class="office-card" href="./office-upload.html?unit=parcel-hub-1">
+            <h3>Parcel Hub 1</h3>
+            <p>Dedicated Excel upload &amp; preview</p>
+            <span class="office-cta">Open Upload Page &rarr;</span>
+          </a>
+          <a class="office-card" href="./office-upload.html?unit=parcel-hub-2">
+            <h3>Parcel Hub 2</h3>
+            <p>Dedicated Excel upload &amp; preview</p>
+            <span class="office-cta">Open Upload Page &rarr;</span>
+          </a>
+          <a class="office-card" href="./office-upload.html?unit=mail-office-1">
+            <h3>Mail Office 1</h3>
+            <p>Dedicated Excel upload &amp; preview</p>
+            <span class="office-cta">Open Upload Page &rarr;</span>
+          </a>
+          <a class="office-card" href="./office-upload.html?unit=mail-office-2">
+            <h3>Mail Office 2</h3>
+            <p>Dedicated Excel upload &amp; preview</p>
+            <span class="office-cta">Open Upload Page &rarr;</span>
+          </a>
+          <a class="office-card" href="./office-upload.html?unit=nsh-set-1">
+            <h3>NSH Set 1</h3>
+            <p>Dedicated Excel upload &amp; preview</p>
+            <span class="office-cta">Open Upload Page &rarr;</span>
+          </a>
+          <a class="office-card" href="./office-upload.html?unit=nsh-set-2">
+            <h3>NSH Set 2</h3>
+            <p>Dedicated Excel upload &amp; preview</p>
+            <span class="office-cta">Open Upload Page &rarr;</span>
+          </a>
+        </div>
+      </div>
+
+      <div id="surveyView" class="hidden">
+        <div class="survey-box">
+          <h3>Live Mail Survey Preparation</h3>
+          <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">
+            Log survey readiness entries locally for Indore Region units.
+          </p>
+          <div class="survey-grid">
+            <select id="surveyUnit">
+              <option value="Parcel Hub 1">Parcel Hub 1</option>
+              <option value="Parcel Hub 2">Parcel Hub 2</option>
+              <option value="Mail Office 1">Mail Office 1</option>
+              <option value="Mail Office 2">Mail Office 2</option>
+              <option value="NSH Set 1">NSH Set 1</option>
+              <option value="NSH Set 2">NSH Set 2</option>
+            </select>
+            <input id="surveyDate" type="date" value="2026-12-25" />
+            <input id="surveySupervisor" type="text" placeholder="Supervisor / Nodal Officer" />
+            <select id="surveyStatus">
+              <option value="Prepared">Prepared</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Pending">Pending</option>
+            </select>
+          </div>
+          <button class="btn-primary" id="saveSurveyBtn" type="button">Save Survey Entry</button>
+          <div class="notice" id="surveyNotice"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const btnStats = document.getElementById('btnStats');
+    const btnSurvey = document.getElementById('btnSurvey');
+    const statisticsView = document.getElementById('statisticsView');
+    const surveyView = document.getElementById('surveyView');
+
+    btnStats.addEventListener('click', () => {
+      btnStats.classList.add('active');
+      btnSurvey.classList.remove('active');
+      statisticsView.classList.remove('hidden');
+      surveyView.classList.add('hidden');
+    });
+
+    btnSurvey.addEventListener('click', () => {
+      btnSurvey.classList.add('active');
+      btnStats.classList.remove('active');
+      surveyView.classList.remove('hidden');
+      statisticsView.classList.add('hidden');
+    });
+
+    document.getElementById('saveSurveyBtn').addEventListener('click', () => {
+      const key = 'dop_live_mail_survey_indore';
+      const existing = JSON.parse(localStorage.getItem(key) || '[]');
+      const entry = {
+        unit: document.getElementById('surveyUnit').value,
+        date: document.getElementById('surveyDate').value,
+        supervisor: document.getElementById('surveySupervisor').value.trim() || 'Not specified',
+        status: document.getElementById('surveyStatus').value,
+        savedAt: new Date().toISOString()
+      };
+      existing.unshift(entry);
+      localStorage.setItem(key, JSON.stringify(existing));
+      document.getElementById('surveyNotice').textContent =
+        `Saved: ${entry.unit} (${entry.status}) for ${entry.date}.`;
+    });
+  </script>
+</body>
+</html>
