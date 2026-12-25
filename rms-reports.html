@@ -3,439 +3,218 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RMS &amp; Office Reports | Department of Posts</title>
-
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
+  <title>RMS &amp; Office Reports — Department of Posts • Indore Region</title>
   <style>
+    :root {
+      --crimson-dark: #7A0000;
+      --crimson: #C62828;
+      --orange: #F57C00;
+      --bg: #FFF8F4;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #F1E0D6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Inter', sans-serif;
-      background:
-        radial-gradient(circle at top left, rgba(254, 215, 170, 0.45), transparent 40%),
-        radial-gradient(circle at top right, rgba(254, 202, 202, 0.4), transparent 45%),
-        radial-gradient(circle at bottom left, rgba(221, 214, 254, 0.45), transparent 45%),
-        #fffaf5;
-      color: #1e293b;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
     }
-    .hero-gradient {
-      background: linear-gradient(125deg, #7f1d1d 0%, #b91c1c 38%, #ea580c 72%, #f59e0b 100%);
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .hero {
+      background: linear-gradient(120deg, var(--crimson-dark), var(--crimson) 52%, var(--orange));
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 12px 28px rgba(122, 0, 0, 0.18);
     }
-    .module-card {
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    .hero-sub { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.9; }
+    .hero h1 { font-size: 28px; margin-top: 4px; }
+    .hero p { opacity: 0.95; font-size: 14px; }
+    .btn-back {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 10px 16px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
     }
-    .module-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 14px 28px -10px rgba(185, 28, 28, 0.18);
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+    .kpi {
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+    .kpi small { display: block; font-size: 11px; letter-spacing: 0.08em; opacity: 0.9; }
+    .kpi strong { font-size: 24px; display: block; margin: 4px 0; }
+    .kpi span { font-size: 12px; opacity: 0.92; }
+    .kpi-red { background: linear-gradient(135deg, #D32F2F, #9A0007); }
+    .kpi-green { background: linear-gradient(135deg, #0F9D58, #0B6E3E); }
+    .kpi-blue { background: linear-gradient(135deg, #3949AB, #1E88E5); }
+    .kpi-amber { background: linear-gradient(135deg, #F57C00, #EF6C00); }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 18px;
+      box-shadow: 0 6px 20px rgba(31, 41, 55, 0.05);
+    }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #FFF9F5;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
     }
     .tab-btn.active {
-      background: linear-gradient(to right, #b91c1c, #ea580c);
-      color: #ffffff;
-      box-shadow: 0 6px 16px -4px rgba(185, 28, 28, 0.35);
+      background: linear-gradient(120deg, var(--crimson), var(--orange));
+      color: #fff;
+      border-color: transparent;
     }
+    .subtabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+    .subtab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .subtab-btn.active {
+      background: var(--crimson-dark);
+      color: #fff;
+      border-color: var(--crimson-dark);
+    }
+    .office-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .office-card {
+      display: block;
+      text-decoration: none;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      background: #FFFCFA;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .office-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(198, 40, 40, 0.12);
+    }
+    .office-card h3 { font-size: 17px; color: var(--crimson-dark); }
+    .office-card p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .office-cta {
+      display: inline-block;
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--orange);
+    }
+    .survey-box {
+      border: 1px dashed #E5B89E;
+      border-radius: 14px;
+      padding: 20px;
+      background: #FFFBF8;
+    }
+    .survey-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .survey-grid input, .survey-grid select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #D1D5DB;
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .btn-primary {
+      margin-top: 14px;
+      background: linear-gradient(120deg, var(--crimson), var(--orange));
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .notice { margin-top: 10px; font-size: 13px; color: #0B6E3E; font-weight: 600; }
+    .hidden { display: none; }
   </style>
 </head>
-<body class="min-h-screen p-3 sm:p-6">
-
-  <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
-
-  <div class="max-w-[1440px] mx-auto space-y-6">
-
-    <!-- 1. COLORFUL HERO HEADER (Same Theme as index.html) -->
-    <header class="hero-gradient rounded-3xl shadow-xl p-6 sm:px-9 sm:py-7 text-white relative overflow-hidden">
-      <div class="absolute -top-12 -right-12 w-56 h-56 rounded-full bg-yellow-300/20 blur-2xl pointer-events-none"></div>
-      <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div class="flex items-center gap-4">
-          <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/95 text-red-700 flex items-center justify-center shadow-lg ring-4 ring-yellow-300/50 shrink-0">
-            <i class="fa-solid fa-folder-open text-2xl sm:text-3xl"></i>
-          </div>
-          <div>
-            <p class="text-[11px] font-extrabold text-yellow-200 uppercase tracking-widest">
-              Department of Posts &bull; Indore Region
-            </p>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight mt-0.5">
-              RMS &amp; Office Reports
-            </h1>
-            <p class="text-xs sm:text-sm text-orange-50 font-medium mt-0.5">
-              Annual Program &bull; MMU Monitoring &bull; Division Reports
-            </p>
-          </div>
-        </div>
-
-        <a
-          href="index.html"
-          class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-red-700 hover:bg-yellow-50 text-xs font-extrabold shadow-md shrink-0 transition"
-        >
-          <i class="fa-solid fa-arrow-left"></i>
-          <span>Back to Portal</span>
-        </a>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <div>
+        <div class="hero-sub">Department of Posts • Indore Region</div>
+        <h1>RMS &amp; Office Reports</h1>
+        <p>Annual Program • MMU Monitoring • Division Reports</p>
       </div>
+      <a class="btn-back" href="./index.html">&larr; Back to Portal</a>
     </header>
 
-    <!-- 2. QUICK KPI CARDS -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
-      <div class="rounded-2xl bg-gradient-to-br from-rose-500 to-red-700 text-white p-5 shadow-md">
-        <p class="text-[10px] font-extrabold text-rose-100 uppercase tracking-wider">Annual Program</p>
-        <p id="kpiAnnual" class="text-2xl font-black mt-1">Active</p>
-        <p class="text-[11px] text-rose-100 mt-0.5">FY 2026-27 Plan</p>
+    <section class="kpi-grid">
+      <div class="kpi kpi-red">
+        <small>Annual Program</small>
+        <strong>Active</strong>
+        <span>FY 2026-27 Plan</span>
       </div>
-      <div class="rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white p-5 shadow-md">
-        <p class="text-[10px] font-extrabold text-emerald-100 uppercase tracking-wider">MMU Monitoring</p>
-        <p id="kpiMmu" class="text-2xl font-black mt-1">Live</p>
-        <p class="text-[11px] text-emerald-100 mt-0.5">Mail Motor Unit Tracking</p>
+      <div class="kpi kpi-green">
+        <small>MMU Monitoring</small>
+        <strong>Live</strong>
+        <span>Mail Motor Unit Tracking</span>
       </div>
-      <div class="rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-700 text-white p-5 shadow-md">
-        <p class="text-[10px] font-extrabold text-blue-100 uppercase tracking-wider">Report Modules</p>
-        <p class="text-2xl font-black mt-1">18</p>
-        <p class="text-[11px] text-blue-100 mt-0.5">Indore Region</p>
+      <div class="kpi kpi-blue">
+        <small>Report Modules</small>
+        <strong>18</strong>
+        <span>Indore Region</span>
       </div>
-      <div class="rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 text-white p-5 shadow-md">
-        <p class="text-[10px] font-extrabold text-amber-50 uppercase tracking-wider">Last Updated</p>
-        <p id="kpiDate" class="text-xl font-black mt-1">--</p>
-        <p class="text-[11px] text-amber-50 mt-0.5">Indore Region</p>
+      <div class="kpi kpi-amber">
+        <small>Last Updated</small>
+        <strong>25 Dec 2026</strong>
+        <span>Indore Region</span>
       </div>
     </section>
 
-    <!-- 3. NAVIGATION TABS -->
-    <section class="bg-white/90 backdrop-blur-sm rounded-3xl border border-orange-100 shadow-lg p-5 sm:p-7 space-y-6">
-      <div class="flex flex-wrap items-center gap-2 border-b border-orange-100 pb-4">
-        <button type="button" data-tab="annual" class="tab-btn active px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          <i class="fa-regular fa-calendar-days mr-1.5"></i> Annual Program
-        </button>
-        <button type="button" data-tab="mmu" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          <i class="fa-solid fa-truck-fast mr-1.5"></i> MMU Monitoring
-        </button>
-        <button type="button" data-tab="revenue" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          💰 Revenue
-        </button>
-        <button type="button" data-tab="article-count" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          📦 Article Count
-        </button>
-        <button type="button" data-tab="sub-division" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          🏢 Sub-Division Analysis
-        </button>
-        <button type="button" data-tab="nil-booking" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          📊 Nil Booking
-        </button>
-        <button type="button" data-tab="q1-report" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          📊 Q-1 Report
-        </button>
-        <button type="button" data-tab="mom-analysis" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          📉 MoM Analysis
-        </button>
-        <button type="button" data-tab="yoy-comparison" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          🔄 YoY Comparison
-        </button>
-        <button type="button" data-tab="top-bottom-20" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          🏆 Top/Bottom 20
-        </button>
-        <button type="button" data-tab="historical-data" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          📜 Historical Data
-        </button>
-        <button type="button" data-tab="posb" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          🏦 POSB
-        </button>
-        <button type="button" data-tab="pli" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          🛡️ PLI
-        </button>
-        <button type="button" data-tab="ccs" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          💳 CCS
-        </button>
-        <button type="button" data-tab="division-review" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          📋 Division Review
-        </button>
-        <button type="button" data-tab="d0-monitoring" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          🚚 D+0 Monitoring
-        </button>
-        <button type="button" data-tab="posb-monitoring" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          🏦 POSB Monitoring
-        </button>
-        <button type="button" data-tab="me-customer" class="tab-btn px-4 py-2 rounded-xl text-xs font-extrabold border border-orange-200 bg-orange-50 text-red-800 transition">
-          👤 ME/Customer Detail
-        </button>
-      </div>
-
-      <!-- FILTER BAR (From uploaded image) -->
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-3">
-          <div class="flex items-center gap-2">
-            <label for="rmsVerticalFilter" class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide">Vertical Filter:</label>
-            <select id="rmsVerticalFilter" class="text-xs font-bold text-slate-800 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400">
-              <option value="All Verticals Combined">🌐 All Verticals Combined</option>
-              <option value="Speed Post">Speed Post</option>
-              <option value="Registered / Mail">Registered / Mail</option>
-              <option value="Parcel">Parcel</option>
-              <option value="POSB">POSB</option>
-              <option value="PLI / RPLI">PLI / RPLI</option>
-            </select>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <label for="rmsDivisionFilter" class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide">Division Filter:</label>
-            <select id="rmsDivisionFilter" class="text-xs font-bold text-white bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-orange-400">
-              <option value="All Divisions">🏢 All Divisions</option>
-              <option value="Indore City">Indore City</option>
-              <option value="Indore Moffusil">Indore Moffusil</option>
-              <option value="Dewas">Dewas</option>
-              <option value="Dhar">Dhar</option>
-              <option value="Khandwa">Khandwa</option>
-              <option value="Khargone">Khargone</option>
-              <option value="Mandsaur">Mandsaur</option>
-              <option value="Ratlam">Ratlam</option>
-              <option value="Ujjain">Ujjain</option>
-            </select>
-          </div>
-
-          <div class="flex items-center gap-2">
-            <label for="rmsPeriodFilter" class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wide">Period:</label>
-            <select id="rmsPeriodFilter" class="text-xs font-bold text-purple-800 bg-purple-50 border border-purple-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400">
-              <option value="Cumulative (Apr-Oct)">📅 Cumulative (Apr-Oct)</option>
-              <option value="Q1 (Apr-Jun)">Q1 (Apr-Jun)</option>
-              <option value="Q2 (Jul-Sep)">Q2 (Jul-Sep)</option>
-              <option value="Monthly (Oct)">Monthly (Oct)</option>
-              <option value="Annual (Apr-Mar)">Annual (Apr-Mar)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="relative w-full sm:w-64">
-          <i class="fa-solid fa-magnifying-glass text-purple-500 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
-          <input
-            id="rmsQuickSearch"
-            type="text"
-            placeholder="Quick Filter Table..."
-            class="w-full text-xs font-medium bg-slate-50 border border-slate-300 rounded-xl pl-8 pr-3 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
-          />
-        </div>
-      </div>
-
-      <!-- 4 HINDI/ENGLISH KPI SUMMARY CARDS (From uploaded image) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="rounded-2xl bg-white border border-slate-200 border-l-4 border-l-blue-600 p-5 shadow-sm">
-          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">वार्षिक लक्ष्य (ANNUAL TARGET)</p>
-          <p id="kpiAnnualTarget" class="text-2xl font-black text-slate-900 mt-1.5">224.400 Cr</p>
-        </div>
-
-        <div class="rounded-2xl bg-white border border-slate-200 border-l-4 border-l-emerald-500 p-5 shadow-sm">
-          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">उपलब्धि (ACHIEVEMENT – <span id="kpiPeriodLabel">CUMULATIVE (APR-OCT)</span>)</p>
-          <p id="kpiAchievement" class="text-2xl font-black text-emerald-600 mt-1.5">111.022 Cr</p>
-        </div>
-
-        <div class="rounded-2xl bg-white border border-slate-200 border-l-4 border-l-amber-500 p-5 shadow-sm">
-          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">% लक्ष्य प्राप्ति</p>
-          <p id="kpiPctAchieved" class="text-2xl font-black text-amber-500 mt-1.5">84.81%</p>
-          <p class="text-[11px] text-slate-500 mt-1 font-medium">Annual target ke against: <span id="kpiAnnualPct">49.47%</span></p>
-        </div>
-
-        <div class="rounded-2xl bg-white border border-slate-200 border-l-4 border-l-purple-600 p-5 shadow-sm">
-          <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wide">चयनित विवरण</p>
-          <p id="kpiSelectedDivision" class="text-xl font-black text-purple-700 mt-1.5">All Divisions</p>
-          <p id="kpiSelectedMeta" class="text-[11px] text-slate-500 mt-1 font-medium">All Verticals Combined &bull; Cumulative (Apr-Oct)</p>
-        </div>
-      </div>
-
-      <!-- TAB 1: ANNUAL PROGRAM -->
-      <div id="tab-annual" class="tab-panel space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-black text-slate-900">Annual Program — RMS &amp; Office Schedule</h2>
-            <p class="text-xs text-slate-500">Track quarterly inspections, targets, and compliance across divisions.</p>
-          </div>
-          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold w-fit">FY 2026-27</span>
-        </div>
-
-        <div class="overflow-x-auto rounded-2xl border border-orange-200">
-          <table class="w-full text-xs text-left border-collapse">
-            <thead class="bg-gradient-to-r from-red-700 to-orange-600 text-white uppercase text-[11px]">
-              <tr>
-                <th class="px-4 py-3">S.No.</th>
-                <th class="px-4 py-3">Program / Activity</th>
-                <th class="px-4 py-3">Frequency</th>
-                <th class="px-4 py-3">Target</th>
-                <th class="px-4 py-3">Completed</th>
-                <th class="px-4 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-orange-100 bg-white font-medium">
-              <tr class="hover:bg-orange-50/50">
-                <td class="px-4 py-3">1</td>
-                <td class="px-4 py-3 font-bold text-slate-900">Annual Inspection of SROs / HRO</td>
-                <td class="px-4 py-3">Annual</td>
-                <td class="px-4 py-3">8</td>
-                <td class="px-4 py-3 text-emerald-700 font-bold">0</td>
-                <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">In Progress</span></td>
-              </tr>
-              <tr class="hover:bg-orange-50/50">
-                <td class="px-4 py-3">2</td>
-                <td class="px-4 py-3 font-bold text-slate-900">Surprise Visits to Mail Offices / TMOs</td>
-                <td class="px-4 py-3">Quarterly</td>
-                <td class="px-4 py-3">12</td>
-                <td class="px-4 py-3 text-emerald-700 font-bold">0</td>
-                <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Pending</span></td>
-              </tr>
-              <tr class="hover:bg-orange-50/50">
-                <td class="px-4 py-3">3</td>
-                <td class="px-4 py-3 font-bold text-slate-900">Review of Annual Action Plan</td>
-                <td class="px-4 py-3">Monthly</td>
-                <td class="px-4 py-3">12</td>
-                <td class="px-4 py-3 text-emerald-700 font-bold">0</td>
-                <td class="px-4 py-3"><span class="px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-[10px] font-bold">Scheduled</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- TAB 2: MMU MONITORING -->
-      <div id="tab-mmu" class="tab-panel hidden space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 class="text-lg font-black text-slate-900">MMU Monitoring Dashboard</h2>
-            <p class="text-xs text-slate-500">Monitor Mail Motor Unit (MMU) trips, punctuality, and vehicle status.</p>
-          </div>
-          <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold w-fit">Live Tracking</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="module-card rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5">
-            <p class="text-xs font-extrabold text-emerald-700 uppercase">Scheduled Trips</p>
-            <p class="text-3xl font-black text-slate-900 mt-2">--</p>
-            <p class="text-xs text-slate-500 mt-1">Daily MMS / MMU Routes</p>
-          </div>
-          <div class="module-card rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-5">
-            <p class="text-xs font-extrabold text-blue-700 uppercase">On-Time Departures</p>
-            <p class="text-3xl font-black text-slate-900 mt-2">--</p>
-            <p class="text-xs text-slate-500 mt-1">Latest MMU Status</p>
-          </div>
-          <div class="module-card rounded-2xl border border-rose-200 bg-gradient-to-br from-rose-50 to-white p-5">
-            <p class="text-xs font-extrabold text-rose-700 uppercase">Delays / Exceptions</p>
-            <p class="text-3xl font-black text-slate-900 mt-2">--</p>
-            <p class="text-xs text-slate-500 mt-1">Action required if &gt; 30 min</p>
-          </div>
-        </div>
-      </div>
-
-      <!-- DYNAMIC MODULE PANEL (FOR THE 16 ADDED REPORT MODULES) -->
-      <div id="tab-dynamic-module" class="tab-panel hidden space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-          <div>
-            <h2 id="dynModuleTitle" class="text-lg font-black text-slate-900">Module</h2>
-            <p id="dynModuleDesc" class="text-xs text-slate-500">Department of Posts &bull; Indore Region</p>
-          </div>
-          <span class="px-3 py-1 rounded-full bg-orange-100 text-red-800 text-xs font-extrabold w-fit">Ready for Data</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div class="module-card rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 to-white p-5">
-            <p class="text-xs font-extrabold text-red-700 uppercase">Total Records</p>
-            <p class="text-3xl font-black text-slate-900 mt-2">--</p>
-            <p class="text-xs text-slate-500 mt-1">Connect Excel / Google Sheet</p>
-          </div>
-          <div class="module-card rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5">
-            <p class="text-xs font-extrabold text-emerald-700 uppercase">Status</p>
-            <p class="text-2xl font-black text-emerald-700 mt-2">Active</p>
-            <p class="text-xs text-slate-500 mt-1">Indore Region Dashboard</p>
-          </div>
-          <div class="module-card rounded-2xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-5">
-            <p class="text-xs font-extrabold text-blue-700 uppercase">Last Updated</p>
-            <p id="dynModuleDate" class="text-2xl font-black text-slate-900 mt-2">--</p>
-            <p class="text-xs text-slate-500 mt-1">FY 2026-27</p>
-          </div>
-        </div>
-      </div>
-
-    </section>
-
-    <footer class="text-center text-xs font-semibold text-slate-500 py-2">
-      Department of Posts &bull; Indore Region, Madhya Pradesh Circle
-    </footer>
-  </div>
-
-  <script>
-    function showToast(msg, color = 'bg-gradient-to-r from-red-700 to-orange-600') {
-      const box = document.getElementById('toastContainer');
-      const div = document.createElement('div');
-      div.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold text-white ${color}`;
-      div.textContent = msg;
-      box.appendChild(div);
-      setTimeout(() => div.remove(), 3000);
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const now = new Date();
-      document.getElementById('kpiDate').textContent = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
-
-      // Tabs
-      const DYNAMIC_MODULES = {
-        'revenue': { title: '💰 Revenue', desc: 'Division-wise and office-wise revenue collection & target analysis.' },
-        'article-count': { title: '📦 Article Count', desc: 'Booked, delivered, and transit article count monitoring.' },
-        'sub-division': { title: '🏢 Sub-Division Analysis', desc: 'Sub-division level performance breakdown and comparison.' },
-        'nil-booking': { title: '📊 Nil Booking', desc: 'Identify offices with zero/nil bookings for immediate follow-up.' },
-        'q1-report': { title: '📊 Q-1 Report', desc: 'Quarter-1 consolidated operational & financial report.' },
-        'mom-analysis': { title: '📉 MoM Analysis', desc: 'Month-over-Month growth and trend analysis.' },
-        'yoy-comparison': { title: '🔄 YoY Comparison', desc: 'Year-over-Year performance comparison across divisions.' },
-        'top-bottom-20': { title: '🏆 Top/Bottom 20', desc: 'Top 20 performing and Bottom 20 lagging offices/units.' },
-        'historical-data': { title: '📜 Historical Data', desc: 'Archive of previous months and annual report snapshots.' },
-        'posb': { title: '🏦 POSB', desc: 'Post Office Savings Bank accounts, targets, and progress.' },
-        'pli': { title: '🛡️ PLI', desc: 'Postal Life Insurance (PLI/RPLI) procurement and monitoring.' },
-        'ccs': { title: '💳 CCS', desc: 'Core Banking / Customer Care & Scheme performance tracking.' },
-        'division-review': { title: '📋 Division Review', desc: 'Comprehensive division-wise review meeting summary.' },
-        'd0-monitoring': { title: '🚚 D+0 Monitoring', desc: 'Same-day (D+0) dispatch and delivery performance tracking.' },
-        'posb-monitoring': { title: '🏦 POSB Monitoring', desc: 'Live POSB KPI monitoring and exception tracking.' },
-        'me-customer': { title: '👤 ME/Customer Detail', desc: 'Market Executive (ME) and corporate/bulk customer details.' }
-      };
-
-      document.getElementById('dynModuleDate').textContent = document.getElementById('kpiDate').textContent;
-
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const tab = btn.dataset.tab;
-          document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
-          btn.classList.add('active');
-
-          if (DYNAMIC_MODULES[tab]) {
-            document.getElementById('dynModuleTitle').textContent = DYNAMIC_MODULES[tab].title;
-            document.getElementById('dynModuleDesc').textContent = DYNAMIC_MODULES[tab].desc;
-            document.getElementById('tab-dynamic-module').classList.remove('hidden');
-          } else {
-            document.getElementById(`tab-${tab}`).classList.remove('hidden');
-          }
-        });
-      });
-
-      // Sync Filter Bar with the 4 Hindi/English Summary Cards
-      function syncFilterSummary() {
-        const vertical = document.getElementById('rmsVerticalFilter').value;
-        const division = document.getElementById('rmsDivisionFilter').value;
-        const period = document.getElementById('rmsPeriodFilter').value;
-
-        document.getElementById('kpiSelectedDivision').textContent = division;
-        document.getElementById('kpiSelectedMeta').textContent = `${vertical} • ${period}`;
-        document.getElementById('kpiPeriodLabel').textContent = period.toUpperCase();
-      }
-
-      ['rmsVerticalFilter', 'rmsDivisionFilter', 'rmsPeriodFilter'].forEach(id => {
-        document.getElementById(id).addEventListener('change', syncFilterSummary);
-      });
-
-      // Quick Filter Table Search (filters visible table rows)
-      document.getElementById('rmsQuickSearch').addEventListener('input', e => {
-        const q = e.target.value.trim().toLowerCase();
-        document.querySelectorAll('.tab-panel:not(.hidden) tbody tr').forEach(tr => {
-          tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
-        });
-      });
-    });
-  </script>
-</body>
-</html>
+    <section class="panel">
+      <div class="tabs" id="mainTabs">
+        <button class="tab-btn active" data-tab="annual">Annual Program</button>
+        <button class="tab-btn" data-tab="mmu">MMU Monitoring</button>
+        <button class="tab-btn" data-tab="revenue">Revenue</button>
+        <button class="tab-btn" data-tab="articles">Article Count</button>
+        <button class="tab-btn" data-tab="subdiv">Sub-Division Analysis</button>
+        <button class="tab-btn" data-tab="nil">Nil Booking</button>
+        <button class="tab-btn" data-tab="q1">Q-1 Report</button>
+        <button class="tab-btn" data-tab="mom">MoM Analysis</button>
+        <button class="tab-btn" data-tab="yoy">YoY Comparison</button>
+        <button class="tab-btn" data-tab="top20">Top/Bottom 20</button>
+        <button class="tab-btn" data-tab="history">Historical Data</button>
+        <button class="tab-
