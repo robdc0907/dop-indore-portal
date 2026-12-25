@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PMEGP Division-Wise Phase Target, Pending &amp; % Inspected Report</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <!-- SheetJS (Excel/CSV Read & Write) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- jsPDF & AutoTable (PDF Export) -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8f7fc;
+      color: #1e293b;
+    }
+    .report-tab.active {
+      background-color: #3b0764;
+      color: #ffffff;
+      border-color: #3b0764;
+    }
+    .report-tab {
+      background-color: #ffffff;
+      color: #3b0764;
+      transition: all 0.15s ease;
+    }
+    .report-tab:hover:not(.active) {
+      background-color: #f3e8ff;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #e2e8f0;
+      border-radius: 9999px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #7c8594;
+      border-radius: 9999px;
+    }
+    table.pmegp-table th,
+    table.pmegp-table td {
+      border: 1px solid #94a3b8;
+    }
+    input[type="file"]::file-selector-button {
+      background-color: #581c87;
+      color: #ffffff;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12px;
+      margin-right: 12px;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    input[type="file"]::file-selector-button:hover {
+      background-color: #3b0764;
+    }
+  </style>
+</head>
+<body class="min-h-screen p-3 sm:p-6">
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <div class="max-w-[1440px] mx-auto space-y-4">
+
+    <!-- 1. UPLOAD BAR CARD -->
+    <section class="bg-white rounded-2xl border border-purple-200 shadow-sm p-4 sm:px-6 sm:py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex-1 max-w-3xl">
+        <label class="flex items-center gap-1.5 text-[11px] font-extrabold text-purple-900 uppercase tracking-wide mb-2">
+          <i class="fa-solid fa-file-arrow-up text-purple-700"></i>
+          UPLOAD INSPECTION EXCEL/CSV FILE (WITH UNIT ID &amp; INSP BY)
+        </label>
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+          <input
+            id="qcFileInput"
+            type="file"
+            accept=".xlsx,.xls,.csv"
+            class="w-full text-xs text-slate-600 bg-white border border-purple-300 rounded-lg p-1.5 focus:outline-none focus:ring-2 focus:ring-purple-400"
+          />
+          <button
+            id="clearUploadBtn"
+            type="button"
+            class="hidden px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-300 shrink-0"
+          >
+            Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Master Loaded Pill -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="masterStatusPill" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-50 border border-purple-300 text-purple-900 text-xs font-extrabold shadow-sm">
+          <i class="fa-solid fa-spinner fa-spin text-purple-600"></i>
+          <span>Loading Master Sheet...</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. REPORT VIEW & FILTERS BAR -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:px-6 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
+      <!-- Left: Select Report View -->
+      <div class="space-y-2">
+        <p class="text-[11px] font-extrabold text-purple-900 tracking-wide">Select Report View:</p>
+        <div class="inline-flex flex-wrap rounded-xl border border-slate-300 overflow-hidden bg-white shadow-sm">
+          <button type="button" data-view="division" class="report-tab active px-3.5 py-2 text-[11px] font-bold leading-tight border-r border-slate-200">
+            Division<br />Wise List
+          </button>
+          <button type="button" data-view="inspBy" class="report-tab px-3.5 py-2 text-[11px] font-bold leading-tight border-r border-slate-200">
+            Inspected<br />By List
+          </button>
+          <button type="button" data-view="month" class="report-tab px-3.5 py-2 text-[11px] font-bold leading-tight border-r border-slate-200">
+            Month Wise<br />Inspections
+          </button>
+          <button type="button" data-view="pmg3" class="report-tab px-3.5 py-2 text-[11px] font-bold leading-tight border-r border-slate-200">
+            PMG<br />Report 3
+          </button>
+          <button type="button" data-view="bottom15" class="report-tab px-3.5 py-2 text-[11px] font-bold leading-tight border-r border-slate-200">
+            Bottom<br />15
+          </button>
+          <button type="button" data-view="pmg2" class="report-tab px-3.5 py-2 text-[11px] font-bold leading-tight">
+            PMG<br />Report 2
+          </button>
+        </div>
+      </div>
+
+      <!-- Right: Filters -->
+      <div class="flex flex-col gap-2.5">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-1.5">
+            <label for="filterRegion" class="text-[11px] font-bold text-slate-700">Filter Region:</label>
+            <select id="filterRegion" class="text-xs font-bold text-purple-900 bg-white border border-purple-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-400">
+              <option value="ALL">All Regions</option>
+              <option value="Indore">Indore</option>
+              <option value="Gwalior">Gwalior</option>
+              <option value="HQ">HQ (Bhopal)</option>
+              <option value="Jabalpur">Jabalpur</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <label for="filterDivision" class="text-[11px] font-bold text-slate-700">Filter Division:</label>
+            <select id="filterDivision" class="text-xs font-bold text-purple-900 bg-white border border-purple-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-purple-400">
+              <option value="ALL">All Divisions</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4">
+          <div class="flex items-center gap-1.5">
+            <label for="filterSehore" class="text-[11px] font-bold text-slate-700">Sehore:</label>
+            <select id="filterSehore" class="text-xs font-bold text-rose-700 bg-white border border-rose-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-rose-300">
+              <option value="WITH">With Sehore</option>
+              <option value="WITHOUT">Without Sehore</option>
+            </select>
+          </div>
+
+          <label class="inline-flex items-center gap-2 text-[11px] font-bold text-slate-700 cursor-pointer select-none">
+            <input id="hideZeroCheckbox" type="checkbox" class="w-4 h-4 rounded border-slate-400 text-purple-800 focus:ring-purple-600" />
+            <span>Zero (Target/Achieved/Pending = 0) wale hatao</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. MAIN REPORT CARD -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-6 space-y-4">
+      <!-- Report Heading -->
+      <div class="text-center space-y-1.5">
+        <h1 id="reportTitle" class="text-lg sm:text-xl font-extrabold text-purple-950 tracking-tight">
+          PMEGP Division-Wise Phase Target, Pending &amp; % Inspected Report
+        </h1>
+        <p class="text-xs text-slate-500">
+          Click a division or pending count to view unit details and download Excel or PDF.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+          <span class="inline-flex items-center px-4 py-1.5 rounded-lg bg-purple-800 text-white text-xs font-bold shadow-sm">
+            Phase-wise Inspected Units
+          </span>
+          <button id="exportExcelBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition">
+            <i class="fa-solid fa-file-excel"></i> Excel
+          </button>
+          <button id="exportPdfBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition">
+            <i class="fa-solid fa-file-pdf"></i> PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- 6 KPI SUMMARY CARDS -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div class="rounded-xl border border-purple-200 bg-white p-3 text-center shadow-sm">
+          <p class="text-[10px] font-extrabold text-purple-800 uppercase tracking-wider">TOTAL ALLOTED</p>
+          <p id="kpiAlloted" class="text-xl sm:text-2xl font-extrabold text-purple-950 mt-1">0</p>
+        </div>
+        <div class="rounded-xl border border-emerald-200 bg-white p-3 text-center shadow-sm">
+          <p class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider">TOTAL INSPECTED</p>
+          <p id="kpiInspected" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">0</p>
+        </div>
+        <div class="rounded-xl border border-rose-200 bg-white p-3 text-center shadow-sm">
+          <p class="text-[10px] font-extrabold text-rose-700 uppercase tracking-wider">PENDING (1ST+2ND+3RD)</p>
+          <p id="kpiPending123" class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-1">0</p>
+        </div>
+        <div class="rounded-xl border border-orange-200 bg-white p-3 text-center shadow-sm">
+          <p class="text-[10px] font-extrabold text-orange-700 uppercase tracking-wider">PENDING IN 4TH</p>
+          <p id="kpiPending4" class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-1">0</p>
+        </div>
+        <div class="rounded-xl border border-rose-300 bg-white p-3 text-center shadow-sm">
+          <p class="text-[10px] font-extrabold text-rose-700 uppercase tracking-wider">TOTAL PENDING</p>
+          <p id="kpiPendingTotal" class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-1">0</p>
+        </div>
+        <div class="rounded-xl border border-emerald-300 bg-white p-3 text-center shadow-sm">
+          <p class="text-[10px] font-extrabold text-emerald-700 uppercase tracking-wider">% INSPECTED OVERALL</p>
+          <p id="kpiPctOverall" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">0%</p>
+        </div>
+      </div>
+
+      <!-- MULTI-HEADER DATA TABLE -->
+      <div class="overflow-x-auto custom-scrollbar border border-slate-300 rounded-lg">
+        <table class="pmegp-table w-full text-xs text-center border-collapse">
+          <thead id="reportTableHead"></thead>
+          <tbody id="reportTableBody"></tbody>
+          <tfoot id="reportTableFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER GOOGLE SHEET 1 & DISTRICT/DIVISION/REGION MAPPING
+    // =========================================================================
+    const MASTER_SHEET1_CSV_URL = 'https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/export?format=csv&gid=1550468671';
+
+    const REGION_DIVISIONS = {
+      'Indore': ['Indore', 'Dewas', 'Dhar', 'Khandwa', 'Khargone', 'Mandsaur', 'Ratlam', 'Ujjain'],
+      'Gwalior': ['Gwalior', 'Morena', 'Guna', 'Chhatarpur', 'Tikamgarh', 'Sagar'],
+      'HQ': ['Bhopal', 'Hoshangabad', 'Vidisha', 'Sehore', 'Betul', 'Raisen'],
+      'Jabalpur': ['Jabalpur', 'Rewa', 'Satna', 'Shahdol', 'Balaghat', 'Chhindwara', 'Mandla', 'Seoni']
+    };
+
+    const ALL_DIVISIONS = Object.values(REGION_DIVISIONS).flat();
+
+    const DISTRICT_MAP = {
+      'indore': { division: 'Indore', region: 'Indore' },
+      'dewas': { division: 'Dewas', region: 'Indore' },
+      'dhar': { division: 'Dhar', region: 'Indore' },
+      'khandwa': { division: 'Khandwa', region: 'Indore' },
+      'east nimar (khandwa)': { division: 'Khandwa', region: 'Indore' },
+      'east nimar': { division: 'Khandwa', region: 'Indore' },
+      'burhanpur': { division: 'Khandwa', region: 'Indore' },
+      'harda': { division: 'Khandwa', region: 'Indore' },
+      'khargone': { division: 'Khargone', region: 'Indore' },
+      'khargaon': { division: 'Khargone', region: 'Indore' },
+      'west nimar': { division: 'Khargone', region: 'Indore' },
+      'barwani': { division: 'Khargone', region: 'Indore' },
+      'mandsaur': { division: 'Mandsaur', region: 'Indore' },
+      'neemuch': { division: 'Mandsaur', region: 'Indore' },
+      'ratlam': { division: 'Ratlam', region: 'Indore' },
+      'alirajpur': { division: 'Ratlam', region: 'Indore' },
+      'jhabua': { division: 'Ratlam', region: 'Indore' },
+      'ujjain': { division: 'Ujjain', region: 'Indore' },
+      'ujjian': { division: 'Ujjain', region: 'Indore' },
+      'agar-malwa': { division: 'Ujjain', region: 'Indore' },
+      'agar malwa': { division: 'Ujjain', region: 'Indore' },
+      'shajapur': { division: 'Ujjain', region: 'Indore' },
+      'gwalior': { division: 'Gwalior', region: 'Gwalior' },
+      'morena': { division: 'Morena', region: 'Gwalior' },
+      'bhind': { division: 'Morena', region: 'Gwalior' },
+      'sheopur': { division: 'Morena', region: 'Gwalior' },
+      'guna': { division: 'Guna', region: 'Gwalior' },
+      'ashok nagar': { division: 'Guna', region: 'Gwalior' },
+      'ashoknagar': { division: 'Guna', region: 'Gwalior' },
+      'shivpuri': { division: 'Guna', region: 'Gwalior' },
+      'chhatarpur': { division: 'Chhatarpur', region: 'Gwalior' },
+      'panna': { division: 'Chhatarpur', region: 'Gwalior' },
+      'tikamgarh': { division: 'Tikamgarh', region: 'Gwalior' },
+      'niwari': { division: 'Tikamgarh', region: 'Gwalior' },
+      'sagar': { division: 'Sagar', region: 'Gwalior' },
+      'damoh': { division: 'Sagar', region: 'Gwalior' },
+      'bhopal': { division: 'Bhopal', region: 'HQ' },
+      'hoshangabad': { division: 'Hoshangabad', region: 'HQ' },
+      'narmadapuram': { division: 'Hoshangabad', region: 'HQ' },
+      'vidisha': { division: 'Vidisha', region: 'HQ' },
+      'sehore': { division: 'Sehore', region: 'HQ' },
+      'betul': { division: 'Betul', region: 'HQ' },
+      'raisen': { division: 'Raisen', region: 'HQ' },
+      'rajgarh': { division: 'Sehore', region: 'HQ' },
+      'jabalpur': { division: 'Jabalpur', region: 'Jabalpur' },
+      'katni': { division: 'Jabalpur', region: 'Jabalpur' },
+      'narsinghpur': { division: 'Jabalpur', region: 'Jabalpur' },
+      'rewa': { division: 'Rewa', region: 'Jabalpur' },
+      'sidhi': { division: 'Rewa', region: 'Jabalpur' },
+      'singrauli': { division: 'Rewa', region: 'Jabalpur' },
+      'satna': { division: 'Satna', region: 'Jabalpur' },
+      'shahdol': { division: 'Shahdol', region: 'Jabalpur' },
+      'anuppur': { division: 'Shahdol', region: 'Jabalpur' },
+      'umaria': { division: 'Shahdol', region: 'Jabalpur' },
+      'balaghat': { division: 'Balaghat', region: 'Jabalpur' },
+      'chhindwara': { division: 'Chhindwara', region: 'Jabalpur' },
+      'mandla': { division: 'Mandla', region: 'Jabalpur' },
+      'dindori': { division: 'Mandla', region: 'Jabalpur' },
+      'seoni': { division: 'Seoni', region: 'Jabalpur' }
+    };
+
+    const state = {
+      masterRows: [],      // [{ unitId, division, region, phase }]
+      masterLoaded: false,
+      qcUnitMap: new Map(), // upper(unitId) -> { unitId, inspBy, inspectedDate, monthKey }
+      hasUploadedFile: false,
+      activeView: 'division',
+      filterRegion: 'ALL',
+      filterDivision: 'ALL',
+      filterSehore: 'WITH',
+      hideZero: false
+    };
+
+    // =========================================================================
+    // 2. HELPERS
+    // =========================================================================
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-purple-900 text-white',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold ${colors[type] || colors.info}`;
+      div.textContent = msg;
+      box.appendChild(div);
+      setTimeout(() => div.remove(), 3500);
+    }
+
+    function norm(str) {
+      return String(str || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function getRegionForDivision(divName) {
+      for (const [r, list] of Object.entries(REGION_DIVISIONS)) {
+        if (list.includes(divName)) return r;
+      }
+      return 'Indore';
+    }
+
+    function normalizeDivision(raw) {
+      const n = norm(raw);
+      if (!n) return null;
+      if (DISTRICT_MAP[n]) return DISTRICT_MAP[n].division;
+      for (const [k, v] of Object.entries(DISTRICT_MAP)) {
+        if (n.includes(k)) return v.division;
+      }
+      return null;
+    }
+
+    function normalizePhase(val) {
+      const s = norm(val);
+      if (s.includes('4') || s === 'iv') return '4';
+      if (s.includes('3') || s === 'iii') return '3';
+      if (s.includes('2') || s === 'ii') return '2';
+      return '1';
+    }
+
+    function formatDisplayDate(d) {
+      if (!d) return '';
+      if (typeof d === 'number') {
+        const dt = new Date(Math.round((d - 25569) * 86400 * 1000));
+        if (!isNaN(dt.getTime())) {
+          return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+        }
+      }
+      const dt = new Date(d);
+      if (isNaN(dt.getTime())) return String(d).trim();
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+    }
+
+    function populateDivisionDropdown() {
+      const sel = document.getElementById('filterDivision');
+      const current = sel.value;
+      const list = state.filterRegion === 'ALL' ? ALL_DIVISIONS : (REGION_DIVISIONS[state.filterRegion] || []);
+      sel.innerHTML = '<option value="ALL">All Divisions</option>' +
+        list.map(d => `<option value="${d}">${d}</option>`).join('');
+      sel.value = list.includes(current) ? current : 'ALL';
+      state.filterDivision = sel.value;
+    }
+
+    // =========================================================================
+    // 3. LOAD MASTER GOOGLE SHEET 1 (UNIQUE UNIT ID COUNT)
+    // =========================================================================
+    function parseMasterCSV(csvText) {
+      const wb = XLSX.read(csvText, { type: 'string' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+      if (!rows || rows.length < 2) return;
+
+      // Auto-detect header row (in case row 0 is a title row)
+      let headerRowIdx = 0;
+      for (let r = 0; r < Math.min(5, rows.length); r++) {
+        const joined = rows[r].map(c => norm(c)).join(' ');
+        if (joined.includes('unit') || joined.includes('district') || joined.includes('division')) {
+          headerRowIdx = r;
+          break;
+        }
+      }
+
+      const header = rows[headerRowIdx].map(h => norm(h));
+      const findIdx = (keys) => header.findIndex(h => keys.some(k => h.includes(k)));
+
+      let uidIdx = findIdx(['unit id', 'unit_id', 'unitid', 'application id', 'app id', 'uid', 'beneficiary id', 'unit']);
+      const divIdx = findIdx(['name of division', 'division']);
+      const distIdx = findIdx(['name of district', 'district']);
+      const phaseIdx = findIdx(['phase']);
+
+      const colCount = rows[headerRowIdx].length || 1;
+      const countUnique = (idx) => {
+        const s = new Set();
+        for (let r = headerRowIdx + 1; r < Math.min(rows.length, headerRowIdx + 10000); r++) {
+          const v = String((rows[r] && rows[r][idx]) || '').trim();
+          if (v) s.add(v.toUpperCase());
+        }
+        return s.size;
+      };
+
+      // Prioritize Column C (index 2) if it has the Unit IDs
+      if (colCount > 2 && countUnique(2) > 500) {
+        uidIdx = 2;
+      } else if (uidIdx === -1 || (rows.length > 500 && countUnique(uidIdx) < 200)) {
+        // Smart fallback: pick the column with the most unique non-empty values
+        let bestIdx = 0;
+        let bestUnique = -1;
+        for (let c = 0; c < colCount; c++) {
+          const u = countUnique(c);
+          if (u > bestUnique) {
+            bestUnique = u;
+            bestIdx = c;
+          }
+        }
+        uidIdx = bestIdx;
+      }
+
+      const seen = new Set();
+      const parsed = [];
+
+      for (let i = headerRowIdx + 1; i < rows.length; i++) {
+        const row = rows[i];
+        if (!row) continue;
+        const rawUid = String(row[uidIdx] || '').trim();
+        if (!rawUid) continue;
+        const upper = rawUid.toUpperCase();
+        if (seen.has(upper)) continue;
+
+        // Prioritize explicit Division/District headers, then Column K (10), Column G (6), then scan row
+        const candidates = [
+          divIdx !== -1 ? row[divIdx] : '',
+          distIdx !== -1 ? row[distIdx] : '',
+          row[10], // Column K
+          row[6],  // Column G
+          row[3],  // Column D (common District column)
+          row[4],  // Column E
+          row[5]   // Column F
+        ].map(v => String(v || '').trim()).filter(Boolean);
+
+        let division = null;
+        for (const c of candidates) {
+          division = normalizeDivision(c);
+          if (division) break;
+        }
+
+        // If still not found, scan every column in the row for a known district/division name
+        if (!division) {
+          for (let col = 0; col < row.length; col++) {
+            if (col === uidIdx) continue;
+            const found = normalizeDivision(row[col]);
+            if (found) {
+              division = found;
+              break;
+            }
+          }
+        }
+
+        // Keep ALL unique Unit IDs — never drop a row!
+        const finalDivision = division || (distIdx !== -1 && row[distIdx] ? String(row[distIdx]).trim() : 'Unmapped');
+        const finalRegion = division ? getRegionForDivision(division) : 'Unmapped';
+
+        seen.add(upper);
+        parsed.push({
+          unitId: rawUid,
+          division: finalDivision,
+          region: finalRegion,
+          phase: phaseIdx !== -1 ? normalizePhase(row[phaseIdx]) : '1'
+        });
+      }
+
+      state.masterRows = parsed;
+      state.masterLoaded = true;
+      const detectedHeader = rows[headerRowIdx][uidIdx] || `Col ${uidIdx + 1}`;
+      updateMasterPill(parsed.length, true, `Rows: ${rows.length - headerRowIdx - 1}, Cols: ${colCount}, Using: "${detectedHeader}"`);
+      render();
+    }
+
+    function updateMasterPill(count, ok, info = '') {
+      const pill = document.getElementById('masterStatusPill');
+      if (ok) {
+        pill.title = info;
+        pill.innerHTML = `<i class="fa-solid fa-square-check text-emerald-600 text-sm"></i><span>Master Loaded (${count} Units)</span>${info ? `<span class="text-[10px] font-semibold text-purple-700 ml-1">(${info})</span>` : ''}`;
+        pill.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-50 border border-purple-300 text-purple-900 text-xs font-extrabold shadow-sm';
+      } else {
+        pill.innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-600 text-sm"></i><span>Master Sheet Offline</span>`;
+        pill.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-xs font-extrabold shadow-sm';
+      }
+    }
+
+    // =========================================================================
+    // 4. COMPUTE & RENDER REPORTS
+    // =========================================================================
+    function computeDivisionStats() {
+      const divMap = {};
+      ALL_DIVISIONS.forEach(div => {
+        divMap[div] = {
+          division: div,
+          region: getRegionForDivision(div),
+          p1: { a: 0, i: 0, p: 0 },
+          p2: { a: 0, i: 0, p: 0 },
+          p3: { a: 0, i: 0, p: 0 },
+          p4: { a: 0, i: 0, p: 0 },
+          totalA: 0,
+          totalI: 0,
+          pend123: 0,
+          pend4: 0,
+          totalP: 0,
+          pct: 0
+        };
+      });
+
+      state.masterRows.forEach(r => {
+        const entry = divMap[r.division];
+        if (!entry) return;
+        const pKey = 'p' + (r.phase || '1');
+        entry[pKey].a++;
+        entry.totalA++;
+
+        if (state.hasUploadedFile && state.qcUnitMap.has(r.unitId.toUpperCase())) {
+          entry[pKey].i++;
+          entry.totalI++;
+        }
+      });
+
+      let rows = Object.values(divMap).map(e => {
+        e.p1.p = Math.max(0, e.p1.a - e.p1.i);
+        e.p2.p = Math.max(0, e.p2.a - e.p2.i);
+        e.p3.p = Math.max(0, e.p3.a - e.p3.i);
+        e.p4.p = Math.max(0, e.p4.a - e.p4.i);
+        e.pend123 = e.p1.p + e.p2.p + e.p3.p;
+        e.pend4 = e.p4.p;
+        e.totalP = Math.max(0, e.totalA - e.totalI);
+        e.pct = e.totalA > 0 ? (e.totalI / e.totalA) * 100 : 0;
+        return e;
+      });
+
+      // Apply filters
+      if (state.filterRegion !== 'ALL') rows = rows.filter(r => r.region === state.filterRegion);
+      if (state.filterDivision !== 'ALL') rows = rows.filter(r => r.division === state.filterDivision);
+      if (state.filterSehore === 'WITHOUT') rows = rows.filter(r => r.division !== 'Sehore');
+      if (state.hideZero) rows = rows.filter(r => !(r.totalA === 0 && r.totalI === 0 && r.totalP === 0));
+
+      return rows;
+    }
+
+    function computeInspectorStats() {
+      const counts = {};
+      state.qcUnitMap.forEach(entry => {
+        const name = entry.inspBy || 'Unknown';
+        counts[name] = (counts[name] || 0) + 1;
+      });
+      return Object.entries(counts)
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count);
+    }
+
+    function computeMonthStats() {
+      const counts = {};
+      state.qcUnitMap.forEach(entry => {
+        if (!entry.monthKey) return;
+        counts[entry.monthKey] = (counts[entry.monthKey] || 0) + 1;
+      });
+      return Object.entries(counts)
+        .map(([month, count]) => ({ month, count }))
+        .sort((a, b) => a.month.localeCompare(b.month));
+    }
+
+    function updateKPIs(rows) {
+      if (!state.hasUploadedFile) {
+        document.getElementById('kpiAlloted').textContent = '0';
+        document.getElementById('kpiInspected').textContent = '0';
+        document.getElementById('kpiPending123').textContent = '0';
+        document.getElementById('kpiPending4').textContent = '0';
+        document.getElementById('kpiPendingTotal').textContent = '0';
+        document.getElementById('kpiPctOverall').textContent = '0%';
+        return;
+      }
+      const totA = rows.reduce((s, r) => s + r.totalA, 0);
+      const totI = rows.reduce((s, r) => s + r.totalI, 0);
+      const p123 = rows.reduce((s, r) => s + r.pend123, 0);
+      const p4 = rows.reduce((s, r) => s + r.pend4, 0);
+      const pTot = rows.reduce((s, r) => s + r.totalP, 0);
+      const pct = totA > 0 ? ((totI / totA) * 100).toFixed(1) : '0';
+
+      document.getElementById('kpiAlloted').textContent = totA.toLocaleString();
+      document.getElementById('kpiInspected').textContent = totI.toLocaleString();
+      document.getElementById('kpiPending123').textContent = p123.toLocaleString();
+      document.getElementById('kpiPending4').textContent = p4.toLocaleString();
+      document.getElementById('kpiPendingTotal').textContent = pTot.toLocaleString();
+      document.getElementById('kpiPctOverall').textContent = `${pct}%`;
+    }
+
+    function render() {
+      let rows = computeDivisionStats();
+      updateKPIs(rows);
+
+      const thead = document.getElementById('reportTableHead');
+      const tbody = document.getElementById('reportTableBody');
+      const tfoot = document.getElementById('reportTableFoot');
+
+      // Standard Multi-Header (Division Wise / PMG Reports / Bottom 15)
+      if (['division', 'pmg3', 'pmg2', 'bottom15'].includes(state.activeView)) {
+        if (state.activeView === 'bottom15') {
+          rows = [...rows].sort((a, b) => a.pct - b.pct).slice(0, 15);
+        }
+
+        thead.innerHTML = `
+          <tr class="font-extrabold text-slate-900 text-[11px]">
+            <th rowspan="2" class="px-2 py-2 bg-[#c7d7f0] w-10">S.No.</th>
+            <th rowspan="2" class="px-3 py-2 bg-[#c7d7f0] min-w-[110px]">Name<br>of<br>Division</th>
+            <th rowspan="2" class="px-3 py-2 bg-[#c7d7f0] min-w-[85px]">Region</th>
+            <th colspan="3" class="px-2 py-1.5 bg-[#dbeafe]">1st Phase</th>
+            <th colspan="3" class="px-2 py-1.5 bg-[#dcfce7]">2nd Phase</th>
+            <th colspan="3" class="px-2 py-1.5 bg-[#ffedd5]">3rd Phase</th>
+            <th colspan="3" class="px-2 py-1.5 bg-[#ede9fe]">4th Phase</th>
+            <th colspan="5" class="px-2 py-1.5 bg-[#fef3c7]">Overall Summary</th>
+            <th rowspan="2" class="px-2.5 py-2 bg-[#bbf7d0] min-w-[90px]">%<br>Inspected<br>Overall</th>
+          </tr>
+          <tr class="font-bold text-slate-900 text-[11px]">
+            <th class="px-2 py-1.5 bg-[#dbeafe]">Alloted</th>
+            <th class="px-2 py-1.5 bg-[#dbeafe]">Inspected</th>
+            <th class="px-2 py-1.5 bg-[#dbeafe]">Pending</th>
+            <th class="px-2 py-1.5 bg-[#dcfce7]">Alloted</th>
+            <th class="px-2 py-1.5 bg-[#dcfce7]">Inspected</th>
+            <th class="px-2 py-1.5 bg-[#dcfce7]">Pending</th>
+            <th class="px-2 py-1.5 bg-[#ffedd5]">Alloted</th>
+            <th class="px-2 py-1.5 bg-[#ffedd5]">Inspected</th>
+            <th class="px-2 py-1.5 bg-[#ffedd5]">Pending</th>
+            <th class="px-2 py-1.5 bg-[#ede9fe]">Alloted</th>
+            <th class="px-2 py-1.5 bg-[#ede9fe]">Inspected</th>
+            <th class="px-2 py-1.5 bg-[#ede9fe]">Pending</th>
+            <th class="px-2 py-1.5 bg-[#fef3c7]">Total<br>Alloted</th>
+            <th class="px-2 py-1.5 bg-[#fef3c7]">Total<br>Inspected</th>
+            <th class="px-2 py-1.5 bg-[#fef3c7]">Pending<br>(1st+2nd+3rd)</th>
+            <th class="px-2 py-1.5 bg-[#fef3c7]">Pending<br>in 4th</th>
+            <th class="px-2 py-1.5 bg-[#fca5a5] text-rose-950">Total<br>Pending</th>
+          </tr>
+        `;
+
+        if (!state.hasUploadedFile) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="21" class="py-6 text-slate-500 font-semibold text-xs bg-white">
+                Please upload PMEGP inspected excel file.
+              </td>
+            </tr>
+          `;
+          tfoot.innerHTML = '';
+          return;
+        }
+
+        tbody.innerHTML = rows.map((r, idx) => `
+          <tr class="hover:bg-slate-50 text-[11px] font-medium">
+            <td class="px-2 py-1.5 text-slate-600">${idx + 1}</td>
+            <td class="px-3 py-1.5 text-left font-bold text-slate-900">${r.division}</td>
+            <td class="px-2 py-1.5 text-slate-700">${r.region}</td>
+            <td class="px-2 py-1.5 bg-blue-50/40">${r.p1.a}</td>
+            <td class="px-2 py-1.5 bg-blue-50/40 font-bold text-emerald-700">${r.p1.i}</td>
+            <td class="px-2 py-1.5 bg-blue-50/40 font-bold text-rose-600">${r.p1.p}</td>
+            <td class="px-2 py-1.5 bg-green-50/40">${r.p2.a}</td>
+            <td class="px-2 py-1.5 bg-green-50/40 font-bold text-emerald-700">${r.p2.i}</td>
+            <td class="px-2 py-1.5 bg-green-50/40 font-bold text-rose-600">${r.p2.p}</td>
+            <td class="px-2 py-1.5 bg-orange-50/40">${r.p3.a}</td>
+            <td class="px-2 py-1.5 bg-orange-50/40 font-bold text-emerald-700">${r.p3.i}</td>
+            <td class="px-2 py-1.5 bg-orange-50/40 font-bold text-rose-600">${r.p3.p}</td>
+            <td class="px-2 py-1.5 bg-purple-50/40">${r.p4.a}</td>
+            <td class="px-2 py-1.5 bg-purple-50/40 font-bold text-emerald-700">${r.p4.i}</td>
+            <td class="px-2 py-1.5 bg-purple-50/40 font-bold text-rose-600">${r.p4.p}</td>
+            <td class="px-2 py-1.5 bg-amber-50/50 font-bold">${r.totalA}</td>
+            <td class="px-2 py-1.5 bg-amber-50/50 font-bold text-emerald-700">${r.totalI}</td>
+            <td class="px-2 py-1.5 bg-amber-50/50 font-bold text-rose-600">${r.pend123}</td>
+            <td class="px-2 py-1.5 bg-amber-50/50 font-bold text-rose-600">${r.pend4}</td>
+            <td class="px-2 py-1.5 bg-rose-100/70 font-extrabold text-rose-700">${r.totalP}</td>
+            <td class="px-2 py-1.5 bg-emerald-50 font-extrabold text-emerald-800">${r.pct.toFixed(1)}%</td>
+          </tr>
+        `).join('');
+
+        const sum = (fn) => rows.reduce((s, r) => s + fn(r), 0);
+        const totA = sum(r => r.totalA);
+        const totI = sum(r => r.totalI);
+        const overallPct = totA > 0 ? ((totI / totA) * 100).toFixed(1) : '0.0';
+
+        tfoot.innerHTML = `
+          <tr class="bg-slate-200 font-extrabold text-slate-900 text-[11px]">
+            <td colspan="3" class="px-3 py-2 text-left">GRAND TOTAL</td>
+            <td class="px-2 py-2">${sum(r => r.p1.a)}</td>
+            <td class="px-2 py-2 text-emerald-800">${sum(r => r.p1.i)}</td>
+            <td class="px-2 py-2 text-rose-700">${sum(r => r.p1.p)}</td>
+            <td class="px-2 py-2">${sum(r => r.p2.a)}</td>
+            <td class="px-2 py-2 text-emerald-800">${sum(r => r.p2.i)}</td>
+            <td class="px-2 py-2 text-rose-700">${sum(r => r.p2.p)}</td>
+            <td class="px-2 py-2">${sum(r => r.p3.a)}</td>
+            <td class="px-2 py-2 text-emerald-800">${sum(r => r.p3.i)}</td>
+            <td class="px-2 py-2 text-rose-700">${sum(r => r.p3.p)}</td>
+            <td class="px-2 py-2">${sum(r => r.p4.a)}</td>
+            <td class="px-2 py-2 text-emerald-800">${sum(r => r.p4.i)}</td>
+            <td class="px-2 py-2 text-rose-700">${sum(r => r.p4.p)}</td>
+            <td class="px-2 py-2">${totA}</td>
+            <td class="px-2 py-2 text-emerald-800">${totI}</td>
+            <td class="px-2 py-2 text-rose-700">${sum(r => r.pend123)}</td>
+            <td class="px-2 py-2 text-rose-700">${sum(r => r.pend4)}</td>
+            <td class="px-2 py-2 bg-rose-200 text-rose-900">${sum(r => r.totalP)}</td>
+            <td class="px-2 py-2 bg-emerald-200 text-emerald-900">${overallPct}%</td>
+          </tr>
+        `;
+      } else if (state.activeView === 'inspBy') {
+        const list = computeInspectorStats();
+        thead.innerHTML = `<tr class="bg-[#c7d7f0] font-extrabold text-slate-900"><th class="px-3 py-2 w-14">S.No.</th><th class="px-3 py-2 text-left">Inspected By</th><th class="px-3 py-2 text-right">Inspected Units Count</th></tr>`;
+        tbody.innerHTML = !state.hasUploadedFile
+          ? `<tr><td colspan="3" class="py-6 text-slate-500 font-semibold">Please upload PMEGP inspected excel file.</td></tr>`
+          : list.map((x, i) => `<tr><td class="px-3 py-1.5">${i + 1}</td><td class="px-3 py-1.5 text-left font-bold">${x.name}</td><td class="px-3 py-1.5 text-right font-extrabold text-emerald-700">${x.count}</td></tr>`).join('');
+        tfoot.innerHTML = '';
+      } else if (state.activeView === 'month') {
+        const list = computeMonthStats();
+        thead.innerHTML = `<tr class="bg-[#c7d7f0] font-extrabold text-slate-900"><th class="px-3 py-2 w-14">S.No.</th><th class="px-3 py-2 text-left">Month (YYYY-MM)</th><th class="px-3 py-2 text-right">Inspected Units Count</th></tr>`;
+        tbody.innerHTML = !state.hasUploadedFile
+          ? `<tr><td colspan="3" class="py-6 text-slate-500 font-semibold">Please upload PMEGP inspected excel file.</td></tr>`
+          : list.map((x, i) => `<tr><td class="px-3 py-1.5">${i + 1}</td><td class="px-3 py-1.5 text-left font-bold">${x.month}</td><td class="px-3 py-1.5 text-right font-extrabold text-purple-800">${x.count}</td></tr>`).join('');
+        tfoot.innerHTML = '';
+      }
+    }
+
+    // =========================================================================
+    // 5. EXPORTS (EXCEL & PDF)
+    // =========================================================================
+    function getExportRows() {
+      const rows = computeDivisionStats();
+      return rows.map((r, i) => ({
+        'S.No.': i + 1,
+        'Name of Division': r.division,
+        'Region': r.region,
+        'P1 Alloted': r.p1.a, 'P1 Inspected': r.p1.i, 'P1 Pending': r.p1.p,
+        'P2 Alloted': r.p2.a, 'P2 Inspected': r.p2.i, 'P2 Pending': r.p2.p,
+        'P3 Alloted': r.p3.a, 'P3 Inspected': r.p3.i, 'P3 Pending': r.p3.p,
+        'P4 Alloted': r.p4.a, 'P4 Inspected': r.p4.i, 'P4 Pending': r.p4.p,
+        'Total Alloted': r.totalA, 'Total Inspected': r.totalI,
+        'Pending (1st+2nd+3rd)': r.pend123, 'Pending in 4th': r.pend4,
+        'Total Pending': r.totalP, '% Inspected Overall': `${r.pct.toFixed(1)}%`
+      }));
+    }
+
+    function exportExcel() {
+      if (!state.hasUploadedFile) return showToast('Please upload QC Summary Excel first.', 'error');
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(getExportRows()), 'PMEGP_Phase_Report');
+      XLSX.writeFile(wb, `PMEGP_Division_Phase_Report.xlsx`);
+      showToast('Excel downloaded!', 'success');
+    }
+
+    function exportPDF() {
+      if (!state.hasUploadedFile) return showToast('Please upload QC Summary Excel first.', 'error');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('l', 'mm', 'a3');
+      doc.setFontSize(14);
+      doc.text('PMEGP Division-Wise Phase Target, Pending & % Inspected Report', 14, 14);
+      const data = getExportRows();
+      const headers = Object.keys(data[0] || {});
+      const body = data.map(r => headers.map(h => r[h]));
+      doc.autoTable({ startY: 20, head: [headers], body, styles: { fontSize: 7 }, headStyles: { fillColor: [59, 7, 100] } });
+      doc.save('PMEGP_Division_Phase_Report.pdf');
+      showToast('PDF downloaded!', 'success');
+    }
+
+    // =========================================================================
+    // 6. EVENT LISTENERS & INIT
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      populateDivisionDropdown();
+      render();
+
+      // View Tabs
+      document.querySelectorAll('.report-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.report-tab').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          state.activeView = btn.dataset.view;
+          render();
+        });
+      });
+
+      // Filters
+      document.getElementById('filterRegion').addEventListener('change', e => {
+        state.filterRegion = e.target.value;
+        populateDivisionDropdown();
+        render();
+      });
+      document.getElementById('filterDivision').addEventListener('change', e => {
+        state.filterDivision = e.target.value;
+        render();
+      });
+      document.getElementById('filterSehore').addEventListener('change', e => {
+        state.filterSehore = e.target.value;
+        render();
+      });
+      document.getElementById('hideZeroCheckbox').addEventListener('change', e => {
+        state.hideZero = e.target.checked;
+        render();
+      });
+
+      // File Upload (QC Summary*.xlsx / .csv)
+      document.getElementById('qcFileInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            if (!rows.length) throw new Error('Empty file');
+
+            const headers = Object.keys(rows[0] || {});
+            const uidKey = headers.find(h => norm(h).includes('unit id')) || headers[0];
+            const inspKey = headers.find(h => norm(h).includes('insp by') || norm(h).includes('inspector'));
+            const dateKey = headers.find(h => norm(h).includes('inspected date') || norm(h).includes('date'));
+
+            const map = new Map();
+            rows.forEach(r => {
+              const rawUid = String(r[uidKey] || '').trim();
+              if (!rawUid) return;
+              const dt = dateKey ? formatDisplayDate(r[dateKey]) : '';
+              map.set(rawUid.toUpperCase(), {
+                unitId: rawUid,
+                inspBy: inspKey ? String(r[inspKey] || '').trim() : 'Unknown',
+                inspectedDate: dt,
+                monthKey: dt && dt.length >= 7 ? dt.substring(0, 7) : ''
+              });
+            });
+
+            state.qcUnitMap = map;
+            state.hasUploadedFile = true;
+            document.getElementById('clearUploadBtn').classList.remove('hidden');
+            render();
+            showToast(`Uploaded "${file.name}" — ${map.size.toLocaleString()} Unit IDs matched against Master!`, 'success');
+          } catch (err) {
+            console.error(err);
+            showToast('Error reading Excel/CSV file.', 'error');
+          }
+        };
+        reader.readAsArrayBuffer(file);
+      });
+
+      document.getElementById('clearUploadBtn').addEventListener('click', () => {
+        state.qcUnitMap.clear();
+        state.hasUploadedFile = false;
+        document.getElementById('qcFileInput').value = '';
+        document.getElementById('clearUploadBtn').classList.add('hidden');
+        render();
+        showToast('Uploaded file cleared.', 'info');
+      });
+
+      document.getElementById('exportExcelBtn').addEventListener('click', exportExcel);
+      document.getElementById('exportPdfBtn').addEventListener('click', exportPDF);
+
+      // Silently fetch Google Sheet 1 Master File in background
+      fetch(MASTER_SHEET1_CSV_URL)
+        .then(r => (r.ok ? r.text() : Promise.reject(r.status)))
+        .then(text => parseMasterCSV(text))
+        .catch(() => updateMasterPill(0, false));
+    });
+  </script>
+</body>
+</html>
