@@ -4,37 +4,40 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RMS & Office Reports • Indore Region</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f4f6f9;
+      --bg: #f1f5f9;
       --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #e5e7eb;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
       --accent: #ea580c;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      background: linear-gradient(180deg, #f8fafc 0%, #eef2ff 100%);
       color: var(--text);
+      min-height: 100vh;
     }
-    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px; }
+    .container { max-width: 1320px; margin: 20px auto; padding: 0 16px 32px; }
     .hero {
-      background: linear-gradient(90deg, #991b1b 0%, #dc2626 45%, #ea580c 100%);
+      background: linear-gradient(110deg, #7f1d1d 0%, #dc2626 42%, #ea580c 85%, #f59e0b 100%);
       color: #fff;
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 24px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
       flex-wrap: wrap;
+      box-shadow: 0 12px 28px -10px rgba(220, 38, 38, 0.35);
     }
-    .hero-kicker { font-size: 12px; letter-spacing: 0.08em; opacity: 0.9; text-transform: uppercase; }
-    .hero h1 { margin: 6px 0 4px; font-size: 28px; }
-    .hero p { margin: 0; opacity: 0.92; font-size: 14px; }
+    .hero-kicker { font-size: 12px; letter-spacing: 0.1em; opacity: 0.92; text-transform: uppercase; font-weight: 600; }
+    .hero h1 { margin: 6px 0 4px; font-size: 28px; letter-spacing: -0.02em; }
+    .hero p { margin: 0; opacity: 0.94; font-size: 14px; }
     .back-btn {
       color: #fff;
       text-decoration: none;
@@ -42,29 +45,42 @@
       padding: 10px 16px;
       border-radius: 10px;
       font-size: 14px;
-      background: rgba(255,255,255,0.12);
+      font-weight: 600;
+      background: rgba(255,255,255,0.14);
+      backdrop-filter: blur(4px);
+      transition: all 0.2s ease;
     }
+    .back-btn:hover { background: rgba(255,255,255,0.25); transform: translateY(-1px); }
+
     .kpis {
       display: grid;
       grid-template-columns: repeat(4, minmax(180px, 1fr));
       gap: 14px;
       margin-top: 16px;
     }
-    .kpi { color: #fff; border-radius: 12px; padding: 18px 20px; }
-    .kpi.red { background: #b91c1c; }
-    .kpi.green { background: #15803d; }
-    .kpi.blue { background: #1d4ed8; }
-    .kpi.orange { background: #ea580c; }
-    .kpi .label { font-size: 12px; opacity: 0.9; }
-    .kpi .val { font-size: 28px; font-weight: 700; margin: 4px 0; }
+    .kpi {
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.3);
+      transition: transform 0.2s ease;
+    }
+    .kpi:hover { transform: translateY(-2px); }
+    .kpi.red { background: linear-gradient(135deg, #b91c1c, #dc2626); }
+    .kpi.green { background: linear-gradient(135deg, #15803d, #16a34a); }
+    .kpi.blue { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+    .kpi.orange { background: linear-gradient(135deg, #c2410c, #f97316); }
+    .kpi .label { font-size: 12px; opacity: 0.9; font-weight: 600; }
+    .kpi .val { font-size: 28px; font-weight: 800; margin: 4px 0; }
     .kpi .sub { font-size: 12px; opacity: 0.9; }
 
     .nav-card, .panel {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
+      border-radius: 16px;
+      padding: 18px 20px;
       margin-top: 16px;
+      box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.08);
     }
     .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .tab-btn {
@@ -72,48 +88,55 @@
       align-items: center;
       text-decoration: none;
       border: 1px solid var(--border);
-      background: #fff;
+      background: #f8fafc;
       color: var(--text);
-      padding: 9px 14px;
+      padding: 9px 15px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
+    .tab-btn:hover { border-color: #cbd5e1; background: #fff; }
     .tab-btn.active {
-      background: var(--accent);
+      background: linear-gradient(90deg, #ea580c, #f97316);
       color: #fff;
-      border-color: var(--accent);
+      border-color: transparent;
+      box-shadow: 0 4px 12px -4px rgba(234, 88, 12, 0.55);
     }
+
     .panel-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .btn {
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      padding: 8px 12px;
+      padding: 8px 13px;
       border-radius: 8px;
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       text-decoration: none;
+      transition: all 0.15s ease;
     }
-    .btn.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
-    .btn.green { background: #15803d; color: #fff; border-color: #15803d; }
+    .btn:hover { filter: brightness(0.96); }
+    .btn.primary { background: linear-gradient(90deg, #1d4ed8, #2563eb); color: #fff; border-color: transparent; }
+    .btn.green { background: linear-gradient(90deg, #15803d, #16a34a); color: #fff; border-color: transparent; }
+
     .badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       font-size: 12px;
       font-weight: 600;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       background: #ecfdf5;
       color: #065f46;
@@ -124,20 +147,91 @@
       color: #92400e;
       border-color: #fde68a;
     }
-    .table-wrap { overflow-x: auto; }
+
+    /* Mini KPI strip inside Article Count */
+    .mini-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(160px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .mini-kpi {
+      border-radius: 12px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      position: relative;
+      overflow: hidden;
+    }
+    .mini-kpi::before {
+      content: "";
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 4px;
+    }
+    .mini-kpi.c1::before { background: #2563eb; }
+    .mini-kpi.c2::before { background: #16a34a; }
+    .mini-kpi.c3::before { background: #ea580c; }
+    .mini-kpi.c4::before { background: #7c3aed; }
+    .mini-kpi .mlabel { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.04em; }
+    .mini-kpi .mval { font-size: 22px; font-weight: 800; color: var(--text); margin-top: 4px; }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .chart-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    .chart-card h3 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .chart-box { position: relative; height: 250px; width: 100%; }
+
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { background: #0f172a; color: #fff; font-weight: 600; }
-    tr.total-row td { background: #0f172a; color: #facc15; font-weight: 700; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #0f172a; color: #fff; font-weight: 600; font-size: 12px; letter-spacing: 0.02em; }
+    tbody tr:hover { background: #f8fafc; }
+    tr.total-row td { background: #0f172a; color: #facc15; font-weight: 700; border-bottom: none; }
+
     .pill {
       display: inline-block;
-      padding: 3px 8px;
-      border-radius: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
       background: #eff6ff;
       color: #1d4ed8;
+      border: 1px solid #bfdbfe;
     }
+    .pill.parcel { background: #fff7ed; color: #c2410c; border-color: #fed7aa; }
+    .pill.mail { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .pill.irgb { background: #f5f3ff; color: #6d28d9; border-color: #ddd6fe; }
+
+    .ach-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ach-good { background: #dcfce7; color: #15803d; }
+    .ach-mid { background: #fef3c7; color: #b45309; }
+    .ach-low { background: #fee2e2; color: #b91c1c; }
+
     .placeholder-box {
       border: 1px dashed #cbd5e1;
       background: #f8fafc;
@@ -145,7 +239,11 @@
       padding: 24px;
     }
     .note { color: var(--muted); font-size: 12px; margin-top: 10px; }
-    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+
+    @media (max-width: 960px) {
+      .kpis, .mini-kpis { grid-template-columns: repeat(2, 1fr); }
+      .charts-grid { grid-template-columns: 1fr; }
+    }
     @media print { .no-print { display: none !important; } }
   </style>
 </head>
@@ -178,7 +276,7 @@
 
   <script>
     const ARTICLE_COUNT_CSV_URL =
-      "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1VEZne_IV_KBN1QrDnbim3sB_kSKGyfe6uhrAZIEzR9TRpFg-3HtAXrzsjemHSPbj51BP5-KTD9wS/pub?gid=1004305780&single=true&output=csv";
+      "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1VEZne_IV_KBN1QrDnbim3sB_kSKGyfe6uhrAZIEzR9TRpFg-3HtAXrzsjemHSPbj51BP5-KTD9wS/pub?gid=483560804&single=true&output=csv";
 
     const REPORT_TABS = [
       { id: "mmu-monitoring", label: "MMU Monitoring", mode: "placeholder" },
@@ -204,6 +302,8 @@
     let articleRows = [...FALLBACK_ARTICLE_ROWS];
     let articleStatus = { live: false, text: "Offline Fallback / Demo Data" };
     let selectedDivision = "ALL";
+    let verticalChartInstance = null;
+    let monthChartInstance = null;
 
     function parseCSV(text) {
       const rows = [];
@@ -227,22 +327,33 @@
       return rows;
     }
 
-    const toNum = (v) => Number(String(v ?? "0").replace(/[,%\s]/g, "")) || 0;
+    const toNum = (v) => Number(String(v ?? "0").replace(/[,%\s₹]/g, "")) || 0;
 
     function mapCsvToArticleRows(csvText) {
-      const matrix = parseCSV(csvText);
+      const matrix = parseCSV(csvText).filter((r) => r.some((cell) => String(cell).trim() !== ""));
       if (matrix.length < 2) return null;
-      const headers = matrix[0].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
-      const idx = (pred) => headers.findIndex(pred);
-      const divIdx = idx((h) => h.includes("division"));
-      const verIdx = idx((h) => h.includes("vertical"));
-      const tgtIdx = idx((h) => h.includes("target"));
-      const monthIdx = MONTHS.map((m) => idx((h) => h.startsWith(m.toLowerCase())));
 
-      const parsed = matrix.slice(1).map((r) => {
+      let headerRowIdx = 0;
+      for (let i = 0; i < Math.min(5, matrix.length); i++) {
+        const joined = matrix[i].join(" ").toLowerCase();
+        if (joined.includes("division") || joined.includes("vertical") || joined.includes("target")) {
+          headerRowIdx = i;
+          break;
+        }
+      }
+
+      const headers = matrix[headerRowIdx].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+      const idx = (pred) => headers.findIndex(pred);
+      const divIdx = idx((h) => h.includes("division") || h.includes("office"));
+      const verIdx = idx((h) => h.includes("vertical") || h.includes("category") || h.includes("product"));
+      const tgtIdx = idx((h) => h.includes("target") || h.includes("tgt"));
+      const monthIdx = MONTHS.map((m) => idx((h) => h.includes(m.toLowerCase())));
+
+      const parsed = matrix.slice(headerRowIdx + 1).map((r) => {
         const division = (r[divIdx >= 0 ? divIdx : 0] || "").trim();
         const vertical = (r[verIdx >= 0 ? verIdx : 1] || "").trim().toUpperCase();
-        if (!division || !vertical || vertical.includes("TOTAL") || division.toUpperCase() === "TOTAL") return null;
+        if (!division || !vertical) return null;
+        if (vertical.includes("TOTAL") || division.toUpperCase() === "TOTAL" || division.toUpperCase().startsWith("GRAND")) return null;
         const target = toNum(r[tgtIdx >= 0 ? tgtIdx : 2]);
         const counts = MONTHS.map((_, i) => toNum(r[monthIdx[i] >= 0 ? monthIdx[i] : 3 + i]));
         return { division, vertical, target, counts };
@@ -261,7 +372,7 @@
         const mapped = mapCsvToArticleRows(text);
         if (!mapped) throw new Error("Empty or unmapped CSV");
         articleRows = mapped;
-        articleStatus = { live: true, text: "Live from Google Sheet (Article Count only)" };
+        articleStatus = { live: true, text: "Live from Google Sheet (Detailed Performance)" };
       } catch (err) {
         articleRows = [...FALLBACK_ARTICLE_ROWS];
         articleStatus = { live: false, text: "Offline Fallback / Demo Data" };
@@ -305,19 +416,113 @@
       a.click();
     }
 
+    function renderCharts(rows, monthTotals) {
+      if (typeof Chart === "undefined") return;
+      if (verticalChartInstance) { verticalChartInstance.destroy(); verticalChartInstance = null; }
+      if (monthChartInstance) { monthChartInstance.destroy(); monthChartInstance = null; }
+
+      // Aggregate by vertical for clean chart even when multiple divisions are loaded
+      const vMap = {};
+      rows.forEach((r) => {
+        if (!vMap[r.vertical]) vMap[r.vertical] = { target: 0, achieved: 0 };
+        vMap[r.vertical].target += r.target;
+        vMap[r.vertical].achieved += r.counts.reduce((a, b) => a + b, 0);
+      });
+      const vLabels = Object.keys(vMap);
+      const vTargets = vLabels.map((k) => vMap[k].target);
+      const vAchieved = vLabels.map((k) => vMap[k].achieved);
+
+      const vCanvas = document.getElementById("verticalChart");
+      if (vCanvas) {
+        verticalChartInstance = new Chart(vCanvas, {
+          type: "bar",
+          data: {
+            labels: vLabels,
+            datasets: [
+              {
+                label: "Target (Apr–Oct)",
+                data: vTargets,
+                backgroundColor: "rgba(37, 99, 235, 0.78)",
+                borderRadius: 6
+              },
+              {
+                label: "Achieved Count",
+                data: vAchieved,
+                backgroundColor: "rgba(22, 163, 74, 0.85)",
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "top" } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+
+      const mCanvas = document.getElementById("monthChart");
+      if (mCanvas) {
+        monthChartInstance = new Chart(mCanvas, {
+          type: "bar",
+          data: {
+            labels: MONTHS,
+            datasets: [
+              {
+                label: "Monthly Article Count",
+                data: monthTotals,
+                backgroundColor: [
+                  "#3b82f6", "#6366f1", "#8b5cf6", "#ec4899", "#f97316", "#eab308", "#10b981"
+                ],
+                borderRadius: 8
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+          }
+        });
+      }
+    }
+
+    function pillClass(vertical) {
+      const v = String(vertical).toUpperCase();
+      if (v.includes("PARCEL")) return "pill parcel";
+      if (v.includes("IRGB")) return "pill irgb";
+      return "pill mail";
+    }
+
+    function achClass(pct) {
+      if (pct >= 100) return "ach-badge ach-good";
+      if (pct >= 85) return "ach-badge ach-mid";
+      return "ach-badge ach-low";
+    }
+
     function renderArticleCountPanel(container) {
       const divisions = ["ALL", ...new Set(articleRows.map((r) => r.division))];
       const rows = filteredArticleRows();
       const totalTarget = rows.reduce((s, r) => s + r.target, 0);
       const monthTotals = MONTHS.map((_, i) => rows.reduce((s, r) => s + r.counts[i], 0));
       const grandTotal = monthTotals.reduce((a, b) => a + b, 0);
-      const overallPct = totalTarget ? ((grandTotal / totalTarget) * 100).toFixed(2) : "0.00";
+      const overallPctNum = totalTarget ? (grandTotal / totalTarget) * 100 : 0;
+      const overallPct = overallPctNum.toFixed(2);
+
+      // Top vertical
+      const vTotals = {};
+      rows.forEach((r) => {
+        vTotals[r.vertical] = (vTotals[r.vertical] || 0) + r.counts.reduce((a, b) => a + b, 0);
+      });
+      const topVertical = Object.entries(vTotals).sort((a, b) => b[1] - a[1])[0]?.[0] || "-";
 
       container.innerHTML = `
         <div class="panel-header">
           <div>
-            <h2 style="margin:0;">विस्तृत तालिका विवरण (Article Count)</h2>
-            <div class="note" style="margin:4px 0 0;">Live CSV bound strictly to Article Count tab.</div>
+            <h2 style="margin:0;">विस्तृत तालिका विवरण (Detailed Performance Table)</h2>
+            <div class="note" style="margin:4px 0 0;">Live CSV (gid=483560804) • ${rows.length} Records Loaded</div>
           </div>
           <div class="toolbar no-print">
             <span class="badge ${articleStatus.live ? "" : "warn"}">${articleStatus.text}</span>
@@ -329,6 +534,25 @@
             <button type="button" class="btn" onclick="window.print()">PDF / Print</button>
           </div>
         </div>
+
+        <div class="mini-kpis">
+          <div class="mini-kpi c1"><div class="mlabel">Total Target (Apr–Oct)</div><div class="mval">${totalTarget.toLocaleString("en-IN")}</div></div>
+          <div class="mini-kpi c2"><div class="mlabel">Total Achieved Count</div><div class="mval">${grandTotal.toLocaleString("en-IN")}</div></div>
+          <div class="mini-kpi c3"><div class="mlabel">Overall Achievement</div><div class="mval">${overallPct}%</div></div>
+          <div class="mini-kpi c4"><div class="mlabel">Top Vertical</div><div class="mval">${topVertical}</div></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3><span>Vertical-wise Target vs Achievement</span></h3>
+            <div class="chart-box"><canvas id="verticalChart"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <h3><span>Month-wise Article Count Trend (Apr–Oct)</span></h3>
+            <div class="chart-box"><canvas id="monthChart"></canvas></div>
+          </div>
+        </div>
+
         <div class="table-wrap">
           <table>
             <thead>
@@ -341,14 +565,14 @@
             <tbody>
               ${rows.map((r) => {
                 const total = r.counts.reduce((a, b) => a + b, 0);
-                const pct = r.target ? ((total / r.target) * 100).toFixed(2) : "0.00";
+                const pctNum = r.target ? (total / r.target) * 100 : 0;
                 return `<tr>
-                  <td>${r.division}</td>
-                  <td><span class="pill">${r.vertical}</span></td>
+                  <td><strong>${r.division}</strong></td>
+                  <td><span class="${pillClass(r.vertical)}">${r.vertical}</span></td>
                   <td>${r.target.toLocaleString("en-IN")}</td>
                   ${r.counts.map((c) => `<td>${c.toLocaleString("en-IN")}</td>`).join("")}
                   <td><strong>${total.toLocaleString("en-IN")}</strong></td>
-                  <td>${pct}%</td>
+                  <td><span class="${achClass(pctNum)}">${pctNum.toFixed(2)}%</span></td>
                 </tr>`;
               }).join("")}
               <tr class="total-row">
@@ -369,9 +593,13 @@
       });
       document.getElementById("refreshCsvBtn").addEventListener("click", fetchArticleCsv);
       document.getElementById("exportCsvBtn").addEventListener("click", downloadArticleCsv);
+
+      renderCharts(rows, monthTotals);
     }
 
     function renderPlaceholderPanel(container, tab) {
+      if (verticalChartInstance) { verticalChartInstance.destroy(); verticalChartInstance = null; }
+      if (monthChartInstance) { monthChartInstance.destroy(); monthChartInstance = null; }
       container.innerHTML = `
         <div class="panel-header">
           <h2 style="margin:0;">${tab.label}</h2>
