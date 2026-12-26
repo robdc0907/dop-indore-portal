@@ -26,9 +26,11 @@
       padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 600;
       cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
+    .btn.sm { padding: 5px 10px; font-size: 12px; }
     .btn.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
     .btn.green { background: #15803d; color: #fff; border-color: #15803d; }
     .btn.orange { background: #ea580c; color: #fff; border-color: #ea580c; }
+    .btn.danger { background: #dc2626; color: #fff; border-color: #dc2626; }
     .btn.ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.45); }
     .kpis { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
     .kpi { color: #fff; border-radius: 12px; padding: 16px 18px; }
@@ -53,12 +55,24 @@
     .upload-box label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
     .upload-box input[type="file"] { width: 100%; font-size: 12px; }
     .file-meta { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .ml-list { margin: 8px 0 0; padding: 0; list-style: none; }
+    .ml-list li {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      background: #fff; border: 1px solid var(--border); border-radius: 6px;
+      padding: 5px 8px; margin-top: 5px; font-size: 12px;
+    }
+    .ml-prompt {
+      margin-top: 10px; padding: 10px; border-radius: 8px;
+      background: #fff7ed; border: 1px solid #fdba74; font-size: 12px;
+    }
+    .ml-actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; max-height: 540px; }
     table { width: 100%; border-collapse: collapse; font-size: 12px; }
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
-    th { position: sticky; top: 0; background: #0f172a; color: #fff; z-index: 1; white-space: nowrap; }
-    th.col-f, td.col-f { background: #fff7ed; }
-    th.col-g, td.col-g { background: #eff6ff; font-weight: 700; white-space: nowrap; }
+    th { position: sticky; top: 0; background: #0f172a; color: #ffffff; z-index: 1; white-space: nowrap; }
+    th.col-f, th.col-g { background: #0f172a !important; color: #ffffff !important; font-weight: 700; }
+    td.col-f { background: #fff7ed; }
+    td.col-g { background: #eff6ff; font-weight: 700; white-space: nowrap; }
     input.f-input { width: 95px; padding: 5px 7px; border: 1px solid #fb923c; border-radius: 6px; font-weight: 700; background: #fff; }
     .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
     @media (max-width: 960px) { .kpis, .grid-6, .uploads-grid { grid-template-columns: 1fr; } }
@@ -100,9 +114,8 @@
       { id: "nsh-set-2", label: "NSH Set 2", isHub: false, sub: "National Sorting Hub • Set 2" }
     ];
 
-    const STORAGE_KEY = "dop_indore_annual_program_ph_v2";
+    const STORAGE_KEY = "dop_indore_annual_program_ph_v3";
 
-    // Embedded PH sheet rows from Statistics_Annexures_PH.xlsx
     const PH_TEMPLATE_ROWS = [
       { sl: "Parcel Hub", item: "Parcel Hub", sys: "Parcel Hub", man: "Parcel Hub", eSec: null, fVal: 0 },
       { sl: "1.", item: "Switch on and opening of computer", sys: "Switch on", man: "", eSec: 51, fVal: 0 },
@@ -158,13 +171,34 @@
     ];
 
     function cloneTemplate() {
-      return { updatedAt: null, files: { received: null, dispatch: null, mailList: null }, rows: PH_TEMPLATE_ROWS.map((r) => ({ ...r })) };
+      return {
+        updatedAt: null,
+        files: { received: null, dispatch: null, mailLists: [] },
+        mailListPrompt: false,
+        mailListSubmitted: false,
+        rows: PH_TEMPLATE_ROWS.map((r) => ({ ...r }))
+      };
+    }
+
+    function normalizeHubData(d) {
+      if (!d) return cloneTemplate();
+      if (!d.files) d.files = { received: null, dispatch: null, mailLists: [] };
+      if (!Array.isArray(d.files.mailLists)) d.files.mailLists = [];
+      if (typeof d.mailListPrompt !== "boolean") d.mailListPrompt = false;
+      if (typeof d.mailListSubmitted !== "boolean") d.mailListSubmitted = false;
+      return d;
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            "parcel-hub-1": normalizeHubData(parsed["parcel-hub-1"]),
+            "parcel-hub-2": normalizeHubData(parsed["parcel-hub-2"])
+          };
+        }
       } catch (_) {}
       return { "parcel-hub-1": cloneTemplate(), "parcel-hub-2": cloneTemplate() };
     }
@@ -264,8 +298,32 @@
     }
 
     function renderHubWorkspace(panel, unit) {
-      if (!state[unit.id]) state[unit.id] = cloneTemplate();
+      state[unit.id] = normalizeHubData(state[unit.id]);
       const data = state[unit.id];
+      const mailLists = data.files.mailLists;
+      const totalMailLines = mailLists.reduce((s, f) => s + (Number(f.numericValue) || 0), 0);
+
+      let mailListControls = "";
+      if (data.mailListSubmitted) {
+        mailListControls = `
+          <div class="ml-prompt" style="background:#dcfce7;border-color:#86efac;">
+            <strong>Submitted!</strong> ${mailLists.length} Mail List file(s) • Total Lines: <strong>${totalMailLines}</strong>
+            <div class="ml-actions">
+              <button type="button" class="btn sm" id="reopenMlBtn">Add More Mail Lists</button>
+            </div>
+          </div>`;
+      } else if (data.mailListPrompt && mailLists.length > 0) {
+        mailListControls = `
+          <div class="ml-prompt">
+            <strong>Kya aur Mail List upload karna hai?</strong>
+            <div class="ml-actions">
+              <button type="button" class="btn sm orange" id="yesMoreMlBtn">Haan, aur upload karein</button>
+              <button type="button" class="btn sm green" id="submitMlBtn">Nahi, Submit Karein</button>
+            </div>
+          </div>`;
+      } else {
+        mailListControls = `<input type="file" id="mailListInput" accept=".docx,.doc,.txt" multiple />`;
+      }
 
       panel.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
@@ -292,9 +350,18 @@
             <div class="file-meta">${data.files.dispatch ? `${data.files.dispatch.name} (Sum: ${data.files.dispatch.numericSum})` : "No Dispatch file uploaded"}</div>
           </div>
           <div class="upload-box">
-            <label>3. Mail List (Word: .docx, .doc, .txt)</label>
-            <input type="file" id="mailListInput" accept=".docx,.doc,.txt" />
-            <div class="file-meta">${data.files.mailList ? `${data.files.mailList.name} (Lines: ${data.files.mailList.numericValue})` : "No Mail List uploaded"}</div>
+            <label>3. Mail List — Multiple Allowed (Word: .docx, .doc, .txt)</label>
+            ${mailListControls}
+            ${mailLists.length > 0 ? `
+              <ul class="ml-list">
+                ${mailLists.map((mf, idx) => `
+                  <li>
+                    <span>${idx + 1}. ${mf.name} (${mf.numericValue} lines)</span>
+                    ${!data.mailListSubmitted ? `<button type="button" class="btn sm danger" data-rm-ml="${idx}">×</button>` : ""}
+                  </li>`).join("")}
+              </ul>
+              <div class="file-meta">Total Mail Lists: <strong>${mailLists.length}</strong> • Combined Lines: <strong>${totalMailLines}</strong></div>
+            ` : `<div class="file-meta">No Mail List uploaded yet</div>`}
           </div>
         </div>
 
@@ -323,18 +390,54 @@
         </div>
       `;
 
-      const bindUpload = (id, key, parser) => {
-        document.getElementById(id).onchange = async (e) => {
-          const f = e.target.files?.[0];
-          if (!f) return;
-          data.files[key] = { name: f.name, ...(await parser(f)) };
+      document.getElementById("receivedInput").onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        data.files.received = { name: f.name, ...(await parseExcelFile(f)) };
+        data.updatedAt = new Date().toISOString();
+        saveState(); render();
+      };
+      document.getElementById("dispatchInput").onchange = async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        data.files.dispatch = { name: f.name, ...(await parseExcelFile(f)) };
+        data.updatedAt = new Date().toISOString();
+        saveState(); render();
+      };
+
+      const mlInput = document.getElementById("mailListInput");
+      if (mlInput) {
+        mlInput.onchange = async (e) => {
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
+          for (const f of files) {
+            const parsed = await parseWordMailList(f);
+            data.files.mailLists.push({ name: f.name, ...parsed });
+          }
+          data.mailListPrompt = true;
+          data.mailListSubmitted = false;
           data.updatedAt = new Date().toISOString();
           saveState(); render();
         };
-      };
-      bindUpload("receivedInput", "received", parseExcelFile);
-      bindUpload("dispatchInput", "dispatch", parseExcelFile);
-      bindUpload("mailListInput", "mailList", parseWordMailList);
+      }
+
+      const yesBtn = document.getElementById("yesMoreMlBtn");
+      if (yesBtn) yesBtn.onclick = () => { data.mailListPrompt = false; saveState(); render(); };
+
+      const submitBtn = document.getElementById("submitMlBtn");
+      if (submitBtn) submitBtn.onclick = () => { data.mailListPrompt = false; data.mailListSubmitted = true; saveState(); render(); };
+
+      const reopenBtn = document.getElementById("reopenMlBtn");
+      if (reopenBtn) reopenBtn.onclick = () => { data.mailListSubmitted = false; data.mailListPrompt = false; saveState(); render(); };
+
+      document.querySelectorAll("[data-rm-ml]").forEach((btn) => {
+        btn.onclick = () => {
+          const idx = Number(btn.dataset.rmMl);
+          data.files.mailLists.splice(idx, 1);
+          if (data.files.mailLists.length === 0) data.mailListPrompt = false;
+          saveState(); render();
+        };
+      });
 
       document.querySelectorAll(".f-input").forEach((inp) => {
         inp.addEventListener("input", (e) => {
@@ -350,7 +453,7 @@
       document.getElementById("autofillFBtn").onclick = () => {
         const rSum = data.files.received?.numericSum || 0;
         const dSum = data.files.dispatch?.numericSum || 0;
-        const mVal = data.files.mailList?.numericValue || 0;
+        const mVal = (data.files.mailLists || []).reduce((s, f) => s + (Number(f.numericValue) || 0), 0);
         data.rows.forEach((r) => {
           if (typeof r.eSec !== "number") return;
           const t = `${r.item} ${r.sys} ${r.man}`.toLowerCase();
