@@ -12,7 +12,6 @@
       --muted: #6b7280;
       --border: #e5e7eb;
       --accent: #ea580c;
-      --accent-dark: #991b1b;
     }
     * { box-sizing: border-box; }
     body {
@@ -51,11 +50,7 @@
       gap: 14px;
       margin-top: 16px;
     }
-    .kpi {
-      color: #fff;
-      border-radius: 12px;
-      padding: 18px 20px;
-    }
+    .kpi { color: #fff; border-radius: 12px; padding: 18px 20px; }
     .kpi.red { background: #b91c1c; }
     .kpi.green { background: #15803d; }
     .kpi.blue { background: #1d4ed8; }
@@ -71,8 +66,11 @@
       padding: 16px 18px;
       margin-top: 16px;
     }
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
     .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
@@ -159,7 +157,7 @@
         <h1>RMS &amp; Office Reports</h1>
         <p>Annual Program • MMU Monitoring • Division Reports</p>
       </div>
-      <a class="back-btn no-print" href="index.html">← Back to Portal</a>
+      <a class="back-btn no-print" href="./index.html">← Back to Portal</a>
     </header>
 
     <section class="kpis">
@@ -180,8 +178,10 @@
     const ARTICLE_COUNT_CSV_URL =
       "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1VEZne_IV_KBN1QrDnbim3sB_kSKGyfe6uhrAZIEzR9TRpFg-3HtAXrzsjemHSPbj51BP5-KTD9wS/pub?gid=1004305780&single=true&output=csv";
 
+    const ANNUAL_PROGRAM_URL = "./annual-program.html";
+
     const TABS = [
-      { id: "annual-program", label: "Annual Program", mode: "external-link", href: "annual-program.html" },
+      { id: "annual-program", label: "Annual Program", mode: "external-link", href: ANNUAL_PROGRAM_URL },
       { id: "mmu-monitoring", label: "MMU Monitoring", mode: "placeholder" },
       { id: "revenue", label: "Revenue", mode: "placeholder" },
       { id: "article-count", label: "Article Count", mode: "article-csv" },
@@ -274,15 +274,23 @@
       const bar = document.getElementById("tabBar");
       bar.innerHTML = "";
       TABS.forEach((tab) => {
+        if (tab.mode === "external-link") {
+          const link = document.createElement("a");
+          link.href = tab.href;
+          link.className = "tab-btn";
+          link.textContent = tab.label;
+          link.addEventListener("click", (e) => {
+            e.preventDefault();
+            window.location.assign(tab.href);
+          });
+          bar.appendChild(link);
+          return;
+        }
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `tab-btn ${tab.id === activeTabId ? "active" : ""}`;
         btn.textContent = tab.label;
         btn.addEventListener("click", () => {
-          if (tab.mode === "external-link") {
-            window.location.href = tab.href;
-            return;
-          }
           activeTabId = tab.id;
           render();
         });
