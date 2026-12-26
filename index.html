@@ -3,295 +3,193 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Department of Posts | RO Indore Portal</title>
-
-  <!-- Google Fonts: Inter -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Font Awesome Icons -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-
+  <title>Department of Posts • Indore Region Portal</title>
   <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', sans-serif;
-      background:
-        radial-gradient(circle at top left, rgba(254, 215, 170, 0.45), transparent 40%),
-        radial-gradient(circle at top right, rgba(254, 202, 202, 0.4), transparent 45%),
-        radial-gradient(circle at bottom left, rgba(221, 214, 254, 0.45), transparent 45%),
-        #fffaf5;
-      color: #1e293b;
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
     }
-
-    .hero-gradient {
-      background: linear-gradient(125deg, #7f1d1d 0%, #b91c1c 38%, #ea580c 72%, #f59e0b 100%);
+    .container { max-width: 1320px; margin: 20px auto; padding: 0 16px 36px; }
+    .hero {
+      background: linear-gradient(95deg, #7f1d1d 0%, #dc2626 48%, #ea580c 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
     }
-
-    .module-card {
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+    .hero-kicker { font-size: 12px; letter-spacing: 0.08em; opacity: 0.92; text-transform: uppercase; font-weight: 700; }
+    .hero h1 { margin: 4px 0; font-size: 28px; }
+    .hero p { margin: 0; opacity: 0.94; font-size: 13px; }
+    .status-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-live {
+      background: #ffffff;
+      color: #15803d;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
     }
-    .module-card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 18px 35px -10px rgba(185, 28, 28, 0.18);
+    .pill-date {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.4);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
     }
-
-    .kpi-card {
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(200px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
     }
-    .kpi-card:hover {
+    .kpi-link {
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+    .kpi {
+      color: #fff;
+      border-radius: 14px;
+      padding: 18px 20px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .kpi-link:hover .kpi {
       transform: translateY(-2px);
-      box-shadow: 0 12px 24px -8px rgba(15, 23, 42, 0.12);
+      box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.35);
     }
+    .kpi.red { background: linear-gradient(135deg, #b91c1c, #dc2626); cursor: pointer; }
+    .kpi.green { background: linear-gradient(135deg, #15803d, #16a34a); }
+    .kpi.blue { background: linear-gradient(135deg, #1d4ed8, #2563eb); }
+    .kpi.orange { background: linear-gradient(135deg, #c2410c, #f97316); }
+    .kpi .label { font-size: 11px; text-transform: uppercase; opacity: 0.9; font-weight: 700; }
+    .kpi .val { font-size: 26px; font-weight: 800; margin: 6px 0 4px; }
+    .kpi .sub { font-size: 12px; opacity: 0.92; }
 
-    .btn-shine {
-      background-size: 200% auto;
-      transition: background-position 0.3s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    .section-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 18px;
     }
-    .btn-shine:hover {
-      background-position: right center;
-      transform: translateY(-1px);
-      box-shadow: 0 10px 20px -6px rgba(185, 28, 28, 0.35);
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .mod-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      background: #fff;
+      text-decoration: none;
+      color: var(--text);
+      display: block;
+    }
+    .mod-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .tag-live { background: #dcfce7; color: #166534; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .tag-soon { background: #f3e8ff; color: #6b21a8; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .btn-pmegp {
+      background: #ea580c;
+      color: #fff;
+      text-decoration: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    @media (max-width: 960px) {
+      .kpis, .modules-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
-<body class="min-h-screen p-3 sm:p-6">
-
-  <!-- Toast Notification Container -->
-  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
-
-  <div class="max-w-[1440px] mx-auto space-y-6">
-
-    <!-- 1. COLORFUL HERO HEADER BANNER -->
-    <header class="hero-gradient rounded-3xl shadow-xl p-6 sm:px-9 sm:py-8 text-white relative overflow-hidden">
-      <!-- Decorative glowing circles -->
-      <div class="absolute -top-12 -right-12 w-56 h-56 rounded-full bg-yellow-300/20 blur-2xl pointer-events-none"></div>
-      <div class="absolute -bottom-14 left-1/3 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-
-      <div class="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-        <div class="flex items-center gap-4 sm:gap-5">
-          <div class="w-16 h-16 sm:w-18 sm:h-18 rounded-2xl bg-white/95 text-red-700 flex items-center justify-center shadow-lg ring-4 ring-yellow-300/50 shrink-0">
-            <i class="fa-solid fa-envelope-open-text text-3xl"></i>
-          </div>
-          <div>
-            <p class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-yellow-200 uppercase tracking-widest bg-black/15 px-3 py-1 rounded-full">
-              <i class="fa-solid fa-sparkles"></i>
-              Ministry of Communications &bull; India Post
-            </p>
-            <h1 class="text-2xl sm:text-4xl font-black tracking-tight mt-2 drop-shadow-sm">
-              Department of Posts
-            </h1>
-            <p class="text-xs sm:text-sm text-orange-50 font-medium mt-1">
-              Indore Region, Madhya Pradesh Circle &bull; Smart Monitoring &amp; Analytics Portal
-            </p>
-          </div>
-        </div>
-
-        <!-- Status Pill & Quick Date -->
-        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-          <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white/95 text-emerald-700 text-xs font-extrabold shadow-md">
-            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>Portal Live</span>
-          </div>
-          <div id="liveDatePill" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-black/20 backdrop-blur-sm border border-white/25 text-white text-xs font-bold shadow-sm">
-            <i class="fa-regular fa-calendar-check text-yellow-300"></i>
-            <span>--</span>
-          </div>
-        </div>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <div class="hero-kicker">Ministry of Communications • India Post</div>
+        <h1>Department of Posts</h1>
+        <p>Indore Region, Madhya Pradesh Circle • Smart Monitoring &amp; Analytics Portal</p>
+      </div>
+      <div class="status-pills">
+        <span class="pill-live">● Portal Live</span>
+        <span class="pill-date">Sat, 26 Dec, 2026</span>
       </div>
     </header>
 
-    <!-- 2. VIBRANT QUICK OVERVIEW KPI CARDS -->
-    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
-      <div class="kpi-card rounded-2xl bg-gradient-to-br from-rose-500 to-red-700 text-white p-5 shadow-md">
-        <div class="flex items-center justify-between">
-          <p class="text-[10px] font-extrabold text-rose-100 uppercase tracking-wider">REGIONAL OFFICE</p>
-          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
-            <i class="fa-solid fa-building-flag text-sm"></i>
-          </div>
+    <section class="kpis">
+      <a class="kpi-link" href="./ro-indore-report.html" title="Open RO Indore Daily Report">
+        <div class="kpi red">
+          <div class="label">Regional Office</div>
+          <div class="val">RO Indore</div>
+          <div class="sub">Madhya Pradesh Circle • Open Daily Report →</div>
         </div>
-        <p class="text-xl sm:text-2xl font-black mt-2">RO Indore</p>
-        <p class="text-[11px] text-rose-100 mt-0.5 font-medium">Madhya Pradesh Circle</p>
+      </a>
+      <div class="kpi green">
+        <div class="label">Indore Divisions</div>
+        <div class="val">8 Divisions</div>
+        <div class="sub">Under RO Indore</div>
       </div>
-
-      <div class="kpi-card rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 text-white p-5 shadow-md">
-        <div class="flex items-center justify-between">
-          <p class="text-[10px] font-extrabold text-emerald-100 uppercase tracking-wider">INDORE DIVISIONS</p>
-          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
-            <i class="fa-solid fa-map-location-dot text-sm"></i>
-          </div>
-        </div>
-        <p class="text-xl sm:text-2xl font-black mt-2">8 Divisions</p>
-        <p class="text-[11px] text-emerald-100 mt-0.5 font-medium">Under RO Indore</p>
+      <div class="kpi blue">
+        <div class="label">Master Unit IDs</div>
+        <div class="val">26,841</div>
+        <div class="sub">Synced via Google Sheet</div>
       </div>
-
-      <div class="kpi-card rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-700 text-white p-5 shadow-md">
-        <div class="flex items-center justify-between">
-          <p class="text-[10px] font-extrabold text-blue-100 uppercase tracking-wider">MASTER UNIT IDS</p>
-          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
-            <i class="fa-solid fa-database text-sm"></i>
-          </div>
-        </div>
-        <p class="text-xl sm:text-2xl font-black mt-2">26,841</p>
-        <p class="text-[11px] text-blue-100 mt-0.5 font-medium">Synced via Google Sheet</p>
-      </div>
-
-      <div class="kpi-card rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 text-white p-5 shadow-md">
-        <div class="flex items-center justify-between">
-          <p class="text-[10px] font-extrabold text-amber-50 uppercase tracking-wider">ACTIVE MODULES</p>
-          <div class="w-9 h-9 rounded-xl bg-white/20 flex items-center justify-center">
-            <i class="fa-solid fa-rocket text-sm"></i>
-          </div>
-        </div>
-        <p class="text-xl sm:text-2xl font-black mt-2">2 Live</p>
-        <p class="text-[11px] text-amber-50 mt-0.5 font-medium">PMEGP &amp; RMS Ready</p>
+      <div class="kpi orange">
+        <div class="label">Active Modules</div>
+        <div class="val">2 Live</div>
+        <div class="sub">PMEGP &amp; RMS Ready</div>
       </div>
     </section>
 
-    <!-- 3. PRIMARY MODULES SECTION -->
-    <section class="bg-white/90 backdrop-blur-sm rounded-3xl border border-orange-100 shadow-lg p-5 sm:p-7 space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-orange-100 pb-4">
+    <section class="section-card">
+      <div class="section-head">
         <div>
-          <h2 class="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
-            <span class="w-2 h-6 rounded-full bg-gradient-to-b from-red-600 to-amber-500"></span>
-            Monitoring Dashboards &amp; Modules
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            Click on <strong class="text-red-700">PMEGP</strong> below to launch your live division-wise inspection report.
-          </p>
+          <h2 style="margin:0;">Monitoring Dashboards &amp; Modules</h2>
+          <p style="margin:4px 0 0;color:var(--muted);font-size:13px;">Click on PMEGP below to launch your live division-wise inspection report.</p>
         </div>
-
-        <!-- Prominent PMEGP Quick Button -->
-        <a
-          href="pmegp.html"
-          class="btn-shine inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-2xl bg-gradient-to-r from-red-700 via-orange-600 to-amber-500 text-white text-sm font-extrabold shadow-md"
-        >
-          <i class="fa-solid fa-chart-column"></i>
-          <span>PMEGP</span>
-          <i class="fa-solid fa-arrow-right text-xs"></i>
-        </a>
+        <a class="btn-pmegp" href="./pmegp.html">PMEGP →</a>
       </div>
 
-      <!-- Cards Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-
-        <!-- LIVE CARD: PMEGP Dashboard -->
-        <div class="module-card rounded-3xl border-2 border-orange-300 bg-gradient-to-br from-orange-50 via-white to-rose-50 p-6 flex flex-col justify-between gap-5 shadow-sm">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-red-600 to-orange-500 text-white flex items-center justify-center shadow-md">
-                <i class="fa-solid fa-industry text-xl"></i>
-              </div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wide border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                Live Now
-              </span>
-            </div>
-            <div>
-              <h3 class="text-lg font-extrabold text-slate-900">PMEGP Monitoring Dashboard</h3>
-              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                Division-wise Phase 1–4 Target, Inspected, Pending &amp; % Inspected Report with live Google Sheet Master sync and QC Summary Excel upload.
-              </p>
-            </div>
-          </div>
-          <a
-            href="pmegp.html"
-            class="btn-shine w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-red-700 to-orange-600 text-white text-xs font-extrabold shadow-sm"
-          >
-            <span>Open PMEGP Dashboard</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
-          </a>
+      <div class="modules-grid">
+        <a class="mod-card" href="./pmegp.html">
+          <div class="mod-top"><strong>PMEGP Monitoring Dashboard</strong><span class="tag-live">● LIVE NOW</span></div>
+          <p style="margin:0;color:var(--muted);font-size:13px;">Division-wise Phase 1–4 Target, Inspected, Pending &amp; % Inspected Report with live Google Sheet Master sync.</p>
+        </a>
+        <a class="mod-card" href="./rms-reports.html">
+          <div class="mod-top"><strong>RMS &amp; Office Reports</strong><span class="tag-live">● LIVE NOW</span></div>
+          <p style="margin:0;color:var(--muted);font-size:13px;">Annual Program, MMU Monitoring, Revenue, POSB, PLI, and division review reports for Indore Region.</p>
+        </a>
+        <div class="mod-card">
+          <div class="mod-top"><strong>Action &amp; Follow-Up Tracker</strong><span class="tag-soon">COMING SOON</span></div>
+          <p style="margin:0;color:var(--muted);font-size:13px;">Track pending division action items, monthly inspection targets, and official follow-up reminders.</p>
         </div>
-
-        <!-- LIVE CARD: RMS & Office Reports -->
-        <div class="module-card rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-sky-50/70 p-6 flex flex-col justify-between gap-5 shadow-sm">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-blue-600 text-white flex items-center justify-center shadow-md">
-                <i class="fa-solid fa-folder-open text-xl"></i>
-              </div>
-              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-extrabold uppercase tracking-wide border border-emerald-200">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                Live Now
-              </span>
-            </div>
-            <div>
-              <h3 class="text-lg font-extrabold text-slate-900">RMS &amp; Office Reports</h3>
-              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                Annual Program, MMU Monitoring, Revenue, POSB, PLI, and division review reports for Indore Region.
-              </p>
-            </div>
-          </div>
-          <a
-            href="rms-reports.html"
-            class="btn-shine w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-blue-600 text-white text-xs font-extrabold shadow-sm"
-          >
-            <span>Open RMS &amp; Office Reports</span>
-            <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
-          </a>
-        </div>
-
-        <!-- PLACEHOLDER CARD: Pendency & Follow-up -->
-        <div class="module-card rounded-3xl border border-purple-200 bg-gradient-to-br from-purple-50/70 via-white to-fuchsia-50/70 p-6 flex flex-col justify-between gap-5 shadow-sm">
-          <div class="space-y-3">
-            <div class="flex items-center justify-between">
-              <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-600 to-fuchsia-600 text-white flex items-center justify-center shadow-md">
-                <i class="fa-solid fa-list-check text-xl"></i>
-              </div>
-              <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-[10px] font-extrabold uppercase tracking-wide">
-                Coming Soon
-              </span>
-            </div>
-            <div>
-              <h3 class="text-lg font-extrabold text-slate-900">Action &amp; Follow-Up Tracker</h3>
-              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                Track pending division action items, monthly inspection targets, and official follow-up reminders.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onclick="showComingSoon('Action & Follow-Up Tracker')"
-            class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-800 text-xs font-bold transition"
-          >
-            <i class="fa-regular fa-clock"></i>
-            <span>Coming Soon</span>
-          </button>
-        </div>
-
       </div>
     </section>
-
-    <!-- 4. FOOTER -->
-    <footer class="text-center text-xs font-semibold text-slate-500 py-2">
-      Department of Posts &bull; Indore Region, Madhya Pradesh Circle
-    </footer>
-
   </div>
-
-  <script>
-    function showComingSoon(moduleName) {
-      const box = document.getElementById('toastContainer');
-      const div = document.createElement('div');
-      div.className = 'pointer-events-auto px-4 py-2.5 rounded-xl shadow-lg text-xs font-bold bg-gradient-to-r from-red-700 to-orange-600 text-white';
-      div.textContent = `${moduleName} module will be available soon!`;
-      box.appendChild(div);
-      setTimeout(() => div.remove(), 3000);
-    }
-
-    window.addEventListener('DOMContentLoaded', () => {
-      const now = new Date();
-      const formatted = now.toLocaleDateString('en-IN', {
-        weekday: 'short',
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      });
-      document.getElementById('liveDatePill').querySelector('span').textContent = formatted;
-    });
-  </script>
 </body>
 </html>
