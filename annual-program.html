@@ -3,299 +3,403 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Annual Program — Department of Posts • Indore Region</title>
+  <title>Annual Program Workspace • Indore Region</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <style>
     :root {
-      --crimson-dark: #7A0000;
-      --crimson: #C62828;
-      --orange: #F57C00;
-      --bg: #FFF8F4;
-      --card: #FFFFFF;
-      --text: #1F2937;
-      --muted: #6B7280;
-      --border: #F1E0D6;
+      --bg: #f4f6f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --accent: #ea580c;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    .container { max-width: 1340px; margin: 20px auto; padding: 0 16px 36px; }
     .hero {
-      background: linear-gradient(120deg, var(--crimson-dark), var(--crimson) 52%, var(--orange));
-      color: #fff;
-      border-radius: 16px;
-      padding: 24px 28px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      box-shadow: 0 12px 28px rgba(122, 0, 0, 0.18);
+      background: linear-gradient(110deg, #7f1d1d 0%, #dc2626 48%, #ea580c 100%);
+      color: #fff; border-radius: 16px; padding: 22px 26px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
     }
-    .hero-sub { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.9; }
-    .hero h1 { font-size: 28px; margin-top: 4px; }
-    .hero p { opacity: 0.95; font-size: 14px; }
-    .btn-back {
-      background: rgba(255, 255, 255, 0.18);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      padding: 10px 16px;
-      border-radius: 10px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
+    .hero h1 { margin: 4px 0; font-size: 26px; }
+    .hero p { margin: 0; opacity: 0.92; font-size: 13px; }
+    .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
     }
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 14px;
-      margin-top: 18px;
+    .btn.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .btn.green { background: #15803d; color: #fff; border-color: #15803d; }
+    .btn.orange { background: #ea580c; color: #fff; border-color: #ea580c; }
+    .btn.ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.45); }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
+    .kpi { color: #fff; border-radius: 12px; padding: 16px 18px; }
+    .kpi.red { background: #b91c1c; } .kpi.green { background: #15803d; }
+    .kpi.blue { background: #1d4ed8; } .kpi.orange { background: #ea580c; }
+    .kpi .label { font-size: 11px; text-transform: uppercase; opacity: 0.9; font-weight: 700; }
+    .kpi .val { font-size: 26px; font-weight: 800; margin: 4px 0; }
+    .kpi .sub { font-size: 12px; opacity: 0.9; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 16px; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tab-btn {
+      border: 1px solid var(--border); background: #f8fafc; color: var(--text);
+      padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
     }
-    .kpi {
-      color: #fff;
-      border-radius: 14px;
-      padding: 18px 20px;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
-    }
-    .kpi small { display: block; font-size: 11px; letter-spacing: 0.08em; opacity: 0.9; }
-    .kpi strong { font-size: 24px; display: block; margin: 4px 0; }
-    .kpi span { font-size: 12px; opacity: 0.92; }
-    .kpi-red { background: linear-gradient(135deg, #D32F2F, #9A0007); }
-    .kpi-green { background: linear-gradient(135deg, #0F9D58, #0B6E3E); }
-    .kpi-blue { background: linear-gradient(135deg, #3949AB, #1E88E5); }
-    .kpi-amber { background: linear-gradient(135deg, #F57C00, #EF6C00); }
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
-      margin-top: 18px;
-      box-shadow: 0 6px 20px rgba(31, 41, 55, 0.05);
-    }
-    .subtabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-    .subtab-btn {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text);
-      padding: 9px 18px;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .subtab-btn.active {
-      background: linear-gradient(120deg, var(--crimson), var(--orange));
-      color: #fff;
-      border-color: transparent;
-    }
-    .office-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 14px;
-      margin-top: 12px;
-    }
-    .office-card {
-      display: block;
-      text-decoration: none;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 18px;
-      background: #FFFCFA;
-      transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-    .office-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 10px 22px rgba(198, 40, 40, 0.12);
-    }
-    .office-card h3 { font-size: 17px; color: var(--crimson-dark); }
-    .office-card p { font-size: 13px; color: var(--muted); margin-top: 4px; }
-    .office-cta {
-      display: inline-block;
-      margin-top: 12px;
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--orange);
-    }
-    .survey-box {
-      border: 1px dashed #E5B89E;
-      border-radius: 14px;
-      padding: 20px;
-      background: #FFFBF8;
-    }
-    .survey-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-    .survey-grid input, .survey-grid select {
-      width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #D1D5DB;
-      border-radius: 8px;
-      font-size: 14px;
-      background: #fff;
-    }
-    .btn-primary {
-      margin-top: 14px;
-      background: linear-gradient(120deg, var(--crimson), var(--orange));
-      color: #fff;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .notice { margin-top: 10px; font-size: 13px; color: #0B6E3E; font-weight: 600; }
-    .hidden { display: none; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .grid-6 { display: grid; grid-template-columns: repeat(3, minmax(240px, 1fr)); gap: 14px; }
+    .unit-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #fef3c7; color: #92400e; }
+    .badge.ready { background: #dcfce7; color: #166534; }
+    .uploads-grid { display: grid; grid-template-columns: repeat(3, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .upload-box { border: 1px dashed #94a3b8; background: #f8fafc; border-radius: 12px; padding: 14px; }
+    .upload-box label { display: block; font-weight: 700; font-size: 13px; margin-bottom: 6px; }
+    .upload-box input[type="file"] { width: 100%; font-size: 12px; }
+    .file-meta { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; max-height: 540px; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+    th { position: sticky; top: 0; background: #0f172a; color: #fff; z-index: 1; white-space: nowrap; }
+    th.col-f, td.col-f { background: #fff7ed; }
+    th.col-g, td.col-g { background: #eff6ff; font-weight: 700; white-space: nowrap; }
+    input.f-input { width: 95px; padding: 5px 7px; border: 1px solid #fb923c; border-radius: 6px; font-weight: 700; background: #fff; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    @media (max-width: 960px) { .kpis, .grid-6, .uploads-grid { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <div class="container">
     <header class="hero">
       <div>
-        <div class="hero-sub">Department of Posts • Indore Region</div>
-        <h1>Annual Program</h1>
-        <p>Statistics • Live Mail Survey Preparation</p>
+        <div style="font-size:12px;opacity:.9;text-transform:uppercase;letter-spacing:.08em;">Department of Posts • Indore Region</div>
+        <h1>Annual Program • Office Workspaces</h1>
+        <p>Parcel Hub 1 &amp; Parcel Hub 2 — Annexure I-iii (PH) format with Column F source import &amp; Column G (E × F → HH:MM:SS)</p>
       </div>
-      <a class="btn-back" href="./rms-reports.html">&larr; Back to RMS Reports</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn ghost" href="./rms-reports.html">← Back to RMS Reports</a>
+        <a class="btn ghost" href="./index.html">Portal Home</a>
+      </div>
     </header>
 
-    <section class="kpi-grid">
-      <div class="kpi kpi-red">
-        <small>Annual Program</small>
-        <strong>Active</strong>
-        <span>FY 2026-27 Plan</span>
-      </div>
-      <div class="kpi kpi-green">
-        <small>Units Covered</small>
-        <strong>6</strong>
-        <span>Parcel Hubs, Mail &amp; NSH</span>
-      </div>
-      <div class="kpi kpi-blue">
-        <small>Survey Module</small>
-        <strong>Ready</strong>
-        <span>Live Mail Survey</span>
-      </div>
-      <div class="kpi kpi-amber">
-        <small>Last Updated</small>
-        <strong>25 Dec 2026</strong>
-        <span>Indore Region</span>
-      </div>
+    <section class="kpis">
+      <div class="kpi red"><div class="label">Total Offices</div><div class="val">6</div><div class="sub">Dedicated Upload Units</div></div>
+      <div class="kpi green"><div class="label">Reports Uploaded</div><div class="val" id="kpiUploaded">0</div><div class="sub" id="kpiUploadedSub">0/6 Offices Active</div></div>
+      <div class="kpi blue"><div class="label">Total Rows Parsed</div><div class="val" id="kpiRows">0</div><div class="sub">Saved in Browser Storage</div></div>
+      <div class="kpi orange"><div class="label">Last Updated</div><div class="val" id="kpiUpdated">No Uploads Yet</div><div class="sub">Indore Region</div></div>
     </section>
 
-    <section class="panel">
-      <div class="subtabs">
-        <button class="subtab-btn active" id="btnStats" type="button">Statistics</button>
-        <button class="subtab-btn" id="btnSurvey" type="button">Live Mail Survey</button>
-      </div>
-
-      <div id="statisticsView">
-        <p style="color: var(--muted); font-size: 14px;">
-          Select a unit to open its dedicated Excel report upload page:
-        </p>
-        <div class="office-grid">
-          <a class="office-card" href="./office-upload.html?unit=parcel-hub-1">
-            <h3>Parcel Hub 1</h3>
-            <p>Dedicated Excel upload &amp; preview</p>
-            <span class="office-cta">Open Upload Page &rarr;</span>
-          </a>
-          <a class="office-card" href="./office-upload.html?unit=parcel-hub-2">
-            <h3>Parcel Hub 2</h3>
-            <p>Dedicated Excel upload &amp; preview</p>
-            <span class="office-cta">Open Upload Page &rarr;</span>
-          </a>
-          <a class="office-card" href="./office-upload.html?unit=mail-office-1">
-            <h3>Mail Office 1</h3>
-            <p>Dedicated Excel upload &amp; preview</p>
-            <span class="office-cta">Open Upload Page &rarr;</span>
-          </a>
-          <a class="office-card" href="./office-upload.html?unit=mail-office-2">
-            <h3>Mail Office 2</h3>
-            <p>Dedicated Excel upload &amp; preview</p>
-            <span class="office-cta">Open Upload Page &rarr;</span>
-          </a>
-          <a class="office-card" href="./office-upload.html?unit=nsh-set-1">
-            <h3>NSH Set 1</h3>
-            <p>Dedicated Excel upload &amp; preview</p>
-            <span class="office-cta">Open Upload Page &rarr;</span>
-          </a>
-          <a class="office-card" href="./office-upload.html?unit=nsh-set-2">
-            <h3>NSH Set 2</h3>
-            <p>Dedicated Excel upload &amp; preview</p>
-            <span class="office-cta">Open Upload Page &rarr;</span>
-          </a>
-        </div>
-      </div>
-
-      <div id="surveyView" class="hidden">
-        <div class="survey-box">
-          <h3>Live Mail Survey Preparation</h3>
-          <p style="color: var(--muted); font-size: 13px; margin-top: 4px;">
-            Log survey readiness entries locally for Indore Region units.
-          </p>
-          <div class="survey-grid">
-            <select id="surveyUnit">
-              <option value="Parcel Hub 1">Parcel Hub 1</option>
-              <option value="Parcel Hub 2">Parcel Hub 2</option>
-              <option value="Mail Office 1">Mail Office 1</option>
-              <option value="Mail Office 2">Mail Office 2</option>
-              <option value="NSH Set 1">NSH Set 1</option>
-              <option value="NSH Set 2">NSH Set 2</option>
-            </select>
-            <input id="surveyDate" type="date" value="2026-12-25" />
-            <input id="surveySupervisor" type="text" placeholder="Supervisor / Nodal Officer" />
-            <select id="surveyStatus">
-              <option value="Prepared">Prepared</option>
-              <option value="In Progress">In Progress</option>
-              <option value="Pending">Pending</option>
-            </select>
-          </div>
-          <button class="btn-primary" id="saveSurveyBtn" type="button">Save Survey Entry</button>
-          <div class="notice" id="surveyNotice"></div>
-        </div>
-      </div>
-    </section>
+    <nav class="card"><div class="tabs" id="unitTabs"></div></nav>
+    <main class="card" id="workspacePanel"></main>
   </div>
 
   <script>
-    const btnStats = document.getElementById('btnStats');
-    const btnSurvey = document.getElementById('btnSurvey');
-    const statisticsView = document.getElementById('statisticsView');
-    const surveyView = document.getElementById('surveyView');
+    const UNITS = [
+      { id: "overview", label: "Overview", isHub: false, sub: "All 6 Units" },
+      { id: "parcel-hub-1", label: "Parcel Hub 1", isHub: true, sub: "Parcel Processing & Hub Ops" },
+      { id: "parcel-hub-2", label: "Parcel Hub 2", isHub: true, sub: "Parcel Dispatch & Sorting" },
+      { id: "mail-office-1", label: "Mail Office 1", isHub: false, sub: "RMS Mail Office Operations" },
+      { id: "mail-office-2", label: "Mail Office 2", isHub: false, sub: "RMS Transit & Bag Dispatch" },
+      { id: "nsh-set-1", label: "NSH Set 1", isHub: false, sub: "National Sorting Hub • Set 1" },
+      { id: "nsh-set-2", label: "NSH Set 2", isHub: false, sub: "National Sorting Hub • Set 2" }
+    ];
 
-    btnStats.addEventListener('click', () => {
-      btnStats.classList.add('active');
-      btnSurvey.classList.remove('active');
-      statisticsView.classList.remove('hidden');
-      surveyView.classList.add('hidden');
-    });
+    const STORAGE_KEY = "dop_indore_annual_program_ph_v2";
 
-    btnSurvey.addEventListener('click', () => {
-      btnSurvey.classList.add('active');
-      btnStats.classList.remove('active');
-      surveyView.classList.remove('hidden');
-      statisticsView.classList.add('hidden');
-    });
+    // Embedded PH sheet rows from Statistics_Annexures_PH.xlsx
+    const PH_TEMPLATE_ROWS = [
+      { sl: "Parcel Hub", item: "Parcel Hub", sys: "Parcel Hub", man: "Parcel Hub", eSec: null, fVal: 0 },
+      { sl: "1.", item: "Switch on and opening of computer", sys: "Switch on", man: "", eSec: 51, fVal: 0 },
+      { sl: "", item: "", sys: "login in ecp with user id and password", man: "", eSec: 35, fVal: 0 },
+      { sl: "2.", item: "Set Open", sys: "Day begin of shift( click on dop main screen, staff scheduling system, mail office then shift open)", man: "", eSec: 57, fVal: 0 },
+      { sl: "3.", item: "Receipt of Bag from Previous Set", sys: "Transfer Bag Details > Select Bag Move > Accept", man: "", eSec: 35, fVal: 0 },
+      { sl: "Transaction", item: "Transaction", sys: "Transaction", man: "Transaction", eSec: null, fVal: 0 },
+      { sl: "4.", item: "Receipt of Bag", sys: "Receipt of bag Manually and match with mail list and Checking bag condition", man: "Receipt of bag Manually and match with mail list and Checking bag condition", eSec: 12, fVal: 0 },
+      { sl: "", item: "", sys: "Login with ECP with user id and password, Click on IPVS,", man: "", eSec: 37, fVal: 0 },
+      { sl: "", item: "", sys: "Receipt of Bag (Select schedule , fetch, label scan, receive)", man: "", eSec: 14, fVal: 0 },
+      { sl: "", item: "", sys: "Legacy Bag Received (if data not received), Weight, From Office ID, Received then received", man: "", eSec: 31, fVal: 0 },
+      { sl: "", item: "", sys: "Pre Sorting of Bags in Roller Container", man: "Pre Sorting of Bags in Roller Container", eSec: 9, fVal: 0 },
+      { sl: "5.", item: "Bag Open", sys: "Open Bag (Manually and match with manifest )", man: "Open Bag (Manually and match with manifest )", eSec: 42, fVal: 0 },
+      { sl: "", item: "", sys: "Examination", man: "Examination", eSec: 3, fVal: 0 },
+      { sl: "", item: "", sys: "", man: "of Article", eSec: null, fVal: 0 },
+      { sl: "", item: "Bag containing Single Parcel", sys: "", man: "", eSec: null, fVal: 0 },
+      { sl: "6.", item: "Bag containing Single Parcel", sys: "Select Bag Open> Label Scan> Article Scan> Save", man: "", eSec: 31, fVal: 0 },
+      { sl: "7.", item: "Bag containing multiple articles", sys: "Select Bag Open> Label Scan", man: "", eSec: 15, fVal: 0 },
+      { sl: "", item: "", sys: "Article Scan > Save( Bag containing Multiple Article)", man: "", eSec: 7, fVal: 0 },
+      { sl: "8.", item: "Bag Open (Insured)", sys: "", man: "Open Bag (Manually and match with manifest )", eSec: 53, fVal: 0 },
+      { sl: "", item: "", sys: "", man: "Examination of Article Received", eSec: 7, fVal: 0 },
+      { sl: "", item: "", sys: "Select Bag Open> Label Scan", man: "", eSec: 15, fVal: 0 },
+      { sl: "", item: "", sys: "Article Scan> Save", man: "", eSec: 8, fVal: 0 },
+      { sl: "9.", item: "Alter an Opened Bag", sys: "Article Misc > Altering an Opened Bag > Bag Id > Add Article/ Delete Article > Save", man: "", eSec: 32, fVal: 0 },
+      { sl: "10.", item: "Sorting Of Article", sys: "", man: "Sorting of Article (Primary Stage )", eSec: 6, fVal: 0 },
+      { sl: "", item: "", sys: "", man: "Sorting of Article (Secondary Stage)", eSec: 7, fVal: 0 },
+      { sl: "11.", item: "Article Type Change", sys: "Article Misc> Article Type Modification> Bag ID> Article Id Change Article Type> Remark > Update", man: "", eSec: 42, fVal: 0 },
+      { sl: "12.", item: "Insured Article Verification", sys: "Transaction> Insured Article Verification>Received Verification> Select Article", man: "", eSec: 33, fVal: 0 },
+      { sl: "", item: "", sys: "id>Approve", man: "", eSec: null, fVal: 0 },
+      { sl: "13", item: "Closing of Bag containing Single Article", sys: "Select Destination, Bag Type,>Scan Article>Finish Close the bag and scanned the label enter weight and generate manifest", man: "", eSec: 47, fVal: 0 },
+      { sl: "", item: "", sys: "Print the Manifest", man: "", eSec: 10, fVal: 0 },
+      { sl: "", item: "", sys: "", man: "Close the bag Manually and insert the manifest and tied label on it", eSec: 45, fVal: 0 },
+      { sl: "14.", item: "Closing of Bag containing Multiple Articles", sys: "Select Destination, Bag Type, Close the bag and scanned the label enter weight and generate manifest", man: "", eSec: 40, fVal: 0 },
+      { sl: "", item: "", sys: "Select Destination > Bag Type > Scan Article > Finish", man: "", eSec: 6, fVal: 0 },
+      { sl: "15.", item: "Closing of Bag (Insured)", sys: "Select Destination > Bag Type > Scan Article > Finish", man: "", eSec: 15, fVal: 0 },
+      { sl: "16.", item: "Article Return / RTS", sys: "Article Misc > RTS > Article ID > Remarks > Save", man: "", eSec: 34, fVal: 0 },
+      { sl: "17.", item: "Article Hold / Deposit", sys: "Article Misc > Deposit > Article ID > Remarks > Save", man: "", eSec: 34, fVal: 0 },
+      { sl: "18.", item: "Article Delivery / Dispatch", sys: "Transaction > Dispatch > Select Destination > Scan Article > Save", man: "", eSec: 38, fVal: 0 },
+      { sl: "19.", item: "Bag Dispatch", sys: "Transaction > Bag Dispatch > Select Schedule > Scan Bag > Save", man: "", eSec: 34, fVal: 0 },
+      { sl: "20.", item: "Bag Receive at Destination", sys: "Transaction > Bag Receive > Scan Bag > Save", man: "", eSec: 30, fVal: 0 },
+      { sl: "21.", item: "Mail List Preparation", sys: "Reports > Mail List > Select Date/Set > Generate", man: "", eSec: 28, fVal: 0 },
+      { sl: "22.", item: "Manifest Preparation", sys: "Reports > Manifest > Select Bag > Generate", man: "", eSec: 26, fVal: 0 },
+      { sl: "62.", item: "Late Bags", sys: "Exception Handling > Late Bag Entry", man: "", eSec: 12, fVal: 0 },
+      { sl: "63.", item: "Transmission analysis", sys: "Reports > Transmission Analysis", man: "", eSec: 16, fVal: 0 },
+      { sl: "64.", item: "set discrepancy", sys: "Exception Handling > Set Discrepancy", man: "", eSec: 13, fVal: 0 },
+      { sl: "65.", item: "Bag Missing Scan", sys: "Exception Handling > Missing Bag", man: "", eSec: 19, fVal: 0 },
+      { sl: "Forms", item: "Forms", sys: "Forms", man: "Forms", eSec: null, fVal: 0 },
+      { sl: "66.", item: "Print Bag Receive Report", sys: "Reports > Bag Receive Report > Print", man: "", eSec: 37, fVal: 0 },
+      { sl: "67.", item: "Print Bag Manifest", sys: "Reports > Bag Manifest > Print", man: "", eSec: 29, fVal: 0 },
+      { sl: "68.", item: "Print Bag Dispatch Report", sys: "Reports > Bag Dispatch Report > Print", man: "", eSec: 31, fVal: 0 },
+      { sl: "69.", item: "Print Mail List", sys: "Reports > Mail List > Print", man: "", eSec: 36, fVal: 0 },
+      { sl: "Misc. Work/ irregularities", item: "Misc. Work/ irregularities", sys: "Misc. Work/ irregularities", man: "Misc. Work/ irregularities", eSec: null, fVal: 0 }
+    ];
 
-    document.getElementById('saveSurveyBtn').addEventListener('click', () => {
-      const key = 'dop_live_mail_survey_indore';
-      const existing = JSON.parse(localStorage.getItem(key) || '[]');
-      const entry = {
-        unit: document.getElementById('surveyUnit').value,
-        date: document.getElementById('surveyDate').value,
-        supervisor: document.getElementById('surveySupervisor').value.trim() || 'Not specified',
-        status: document.getElementById('surveyStatus').value,
-        savedAt: new Date().toISOString()
+    function cloneTemplate() {
+      return { updatedAt: null, files: { received: null, dispatch: null, mailList: null }, rows: PH_TEMPLATE_ROWS.map((r) => ({ ...r })) };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { "parcel-hub-1": cloneTemplate(), "parcel-hub-2": cloneTemplate() };
+    }
+
+    let state = loadState();
+    let activeUnit = "overview";
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateKpis();
+    }
+
+    function secondsToHHMMSS(totalSeconds) {
+      const sec = Math.max(0, Math.round(Number(totalSeconds) || 0));
+      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${h}:${m}:${s}`;
+    }
+
+    async function parseExcelFile(file) {
+      const buf = await file.arrayBuffer();
+      const wb = XLSX.read(buf, { type: "array" });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(ws, { header: 1 });
+      let sum = 0, count = 0;
+      rows.forEach((r, idx) => {
+        if (idx === 0) return;
+        const val = Number(String(r?.[5] ?? r?.[r?.length - 1] ?? "").replace(/,/g, ""));
+        if (!Number.isNaN(val) && val > 0) { sum += val; count++; }
+      });
+      return { rowsCount: Math.max(0, rows.length - 1), numericSum: sum, matchedItems: count };
+    }
+
+    async function parseWordMailList(file) {
+      const lower = file.name.toLowerCase();
+      let text = "";
+      if (lower.endsWith(".docx") && window.mammoth) {
+        const buf = await file.arrayBuffer();
+        const res = await mammoth.extractRawText({ arrayBuffer: buf });
+        text = res.value || "";
+      } else {
+        text = await file.text();
+      }
+      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      return { linesCount: lines.length, numericValue: lines.length };
+    }
+
+    function updateKpis() {
+      const hubs = ["parcel-hub-1", "parcel-hub-2"];
+      const activeHubs = hubs.filter((id) => state[id]?.updatedAt).length;
+      const totalRows = hubs.reduce((sum, id) => sum + (state[id]?.rows?.length || 0), 0);
+      const latest = hubs.map((id) => state[id]?.updatedAt).filter(Boolean).sort().pop();
+      document.getElementById("kpiUploaded").textContent = activeHubs;
+      document.getElementById("kpiUploadedSub").textContent = `${activeHubs}/6 Offices Active`;
+      document.getElementById("kpiRows").textContent = totalRows;
+      document.getElementById("kpiUpdated").textContent = latest ? new Date(latest).toLocaleDateString("en-IN") : "No Uploads Yet";
+    }
+
+    function renderTabs() {
+      const el = document.getElementById("unitTabs");
+      el.innerHTML = "";
+      UNITS.forEach((u) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `tab-btn ${u.id === activeUnit ? "active" : ""}`;
+        b.textContent = u.label;
+        b.onclick = () => { activeUnit = u.id; render(); };
+        el.appendChild(b);
+      });
+    }
+
+    function renderOverview(panel) {
+      const cards = UNITS.filter((u) => u.id !== "overview");
+      panel.innerHTML = `
+        <h2 style="margin:0 0 12px;">Select an Office Workspace</h2>
+        <div class="grid-6">
+          ${cards.map((u) => {
+            const hubData = state[u.id];
+            const isReady = Boolean(hubData?.updatedAt);
+            return `
+              <div class="unit-card">
+                <div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong>${u.label}</strong>
+                    <span class="badge ${u.isHub ? (isReady ? "ready" : "") : ""}">${u.isHub ? (isReady ? "Saved" : "PH Ready") : "Pending"}</span>
+                  </div>
+                  <div class="hint">${u.sub}</div>
+                </div>
+                <button type="button" class="btn ${u.isHub ? "orange" : ""}" onclick="window.__openUnit('${u.id}')">
+                  ${u.isHub ? "Open PH Format →" : "View Status"}
+                </button>
+              </div>`;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    function renderHubWorkspace(panel, unit) {
+      if (!state[unit.id]) state[unit.id] = cloneTemplate();
+      const data = state[unit.id];
+
+      panel.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h2 style="margin:0;">${unit.label} — Parcel Hub — Annexure I-iii (PH)</h2>
+            <div class="hint">Only <strong>Column F (Enter Value)</strong> editable/autofilled • <strong>Column G (Calculation) = E × F → HH:MM:SS</strong></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn green" id="autofillFBtn">Auto-Fill Col F from Uploads</button>
+            <button type="button" class="btn primary" id="exportHubExcelBtn">Download Updated Excel</button>
+            <button type="button" class="btn" id="resetHubBtn">Reset PH Template</button>
+          </div>
+        </div>
+
+        <div class="uploads-grid">
+          <div class="upload-box">
+            <label>1. Received File (Excel: .xlsx, .xls, .csv)</label>
+            <input type="file" id="receivedInput" accept=".xlsx,.xls,.csv" />
+            <div class="file-meta">${data.files.received ? `${data.files.received.name} (Sum: ${data.files.received.numericSum})` : "No Received file uploaded"}</div>
+          </div>
+          <div class="upload-box">
+            <label>2. Dispatch File (Excel: .xlsx, .xls, .csv)</label>
+            <input type="file" id="dispatchInput" accept=".xlsx,.xls,.csv" />
+            <div class="file-meta">${data.files.dispatch ? `${data.files.dispatch.name} (Sum: ${data.files.dispatch.numericSum})` : "No Dispatch file uploaded"}</div>
+          </div>
+          <div class="upload-box">
+            <label>3. Mail List (Word: .docx, .doc, .txt)</label>
+            <input type="file" id="mailListInput" accept=".docx,.doc,.txt" />
+            <div class="file-meta">${data.files.mailList ? `${data.files.mailList.name} (Lines: ${data.files.mailList.numericValue})` : "No Mail List uploaded"}</div>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Sl. No.</th><th>Item of Work</th><th>System Activities Involved</th><th>Manual Activities</th>
+                <th>Time Factor (in Sec)</th><th class="col-f">Enter Value (Col F)</th><th class="col-g">Calculation (Col G)</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${data.rows.map((r, i) => {
+                const hasSec = typeof r.eSec === "number" && !Number.isNaN(r.eSec);
+                const hhmmss = hasSec ? secondsToHHMMSS(r.eSec * (Number(r.fVal) || 0)) : "";
+                return `
+                  <tr>
+                    <td>${r.sl}</td><td>${r.item}</td><td>${r.sys}</td><td>${r.man}</td>
+                    <td>${hasSec ? r.eSec : ""}</td>
+                    <td class="col-f">${hasSec ? `<input type="number" step="any" class="f-input" data-row="${i}" value="${r.fVal}" />` : ""}</td>
+                    <td class="col-g" id="g-cell-${i}">${hhmmss}</td>
+                  </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      const bindUpload = (id, key, parser) => {
+        document.getElementById(id).onchange = async (e) => {
+          const f = e.target.files?.[0];
+          if (!f) return;
+          data.files[key] = { name: f.name, ...(await parser(f)) };
+          data.updatedAt = new Date().toISOString();
+          saveState(); render();
+        };
       };
-      existing.unshift(entry);
-      localStorage.setItem(key, JSON.stringify(existing));
-      document.getElementById('surveyNotice').textContent =
-        `Saved: ${entry.unit} (${entry.status}) for ${entry.date}.`;
-    });
+      bindUpload("receivedInput", "received", parseExcelFile);
+      bindUpload("dispatchInput", "dispatch", parseExcelFile);
+      bindUpload("mailListInput", "mailList", parseWordMailList);
+
+      document.querySelectorAll(".f-input").forEach((inp) => {
+        inp.addEventListener("input", (e) => {
+          const idx = Number(e.target.dataset.row);
+          const val = Number(e.target.value) || 0;
+          data.rows[idx].fVal = val;
+          data.updatedAt = new Date().toISOString();
+          document.getElementById(`g-cell-${idx}`).textContent = secondsToHHMMSS((data.rows[idx].eSec || 0) * val);
+          saveState();
+        });
+      });
+
+      document.getElementById("autofillFBtn").onclick = () => {
+        const rSum = data.files.received?.numericSum || 0;
+        const dSum = data.files.dispatch?.numericSum || 0;
+        const mVal = data.files.mailList?.numericValue || 0;
+        data.rows.forEach((r) => {
+          if (typeof r.eSec !== "number") return;
+          const t = `${r.item} ${r.sys} ${r.man}`.toLowerCase();
+          if (t.includes("mail list")) r.fVal = mVal;
+          else if (t.includes("dispatch") || t.includes("closing") || t.includes("manifest")) r.fVal = dSum;
+          else if (t.includes("receipt") || t.includes("receive") || t.includes("bag open")) r.fVal = rSum;
+        });
+        data.updatedAt = new Date().toISOString();
+        saveState(); render();
+      };
+
+      document.getElementById("exportHubExcelBtn").onclick = () => {
+        const aoa = [
+          ["Parcel Hub — Annexure I-iii"],
+          ["Sl. No.", "Item of Work", "System Activities Involved", "Manual Activities", "Time Factor (in Sec)", "Enter Value", "Calculation"],
+          ...data.rows.map((r) => [
+            r.sl, r.item, r.sys, r.man, r.eSec ?? "",
+            typeof r.eSec === "number" ? r.fVal : "",
+            typeof r.eSec === "number" ? secondsToHHMMSS(r.eSec * (Number(r.fVal) || 0)) : ""
+          ])
+        ];
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        XLSX.utils.book_append_sheet(wb, ws, "PH");
+        XLSX.writeFile(wb, `${unit.id}-PH-calculated.xlsx`);
+      };
+
+      document.getElementById("resetHubBtn").onclick = () => {
+        state[unit.id] = cloneTemplate();
+        saveState(); render();
+      };
+    }
+
+    function renderPlaceholder(panel, unit) {
+      panel.innerHTML = `<h2 style="margin:0 0 8px;">${unit.label}</h2><p class="hint">Is unit ke liye abhi permanent format attach nahi kiya gaya hai. Parcel Hub 1 aur Parcel Hub 2 active hain.</p>`;
+    }
+
+    function render() {
+      renderTabs();
+      updateKpis();
+      const panel = document.getElementById("workspacePanel");
+      const unit = UNITS.find((u) => u.id === activeUnit) || UNITS[0];
+      if (unit.id === "overview") renderOverview(panel);
+      else if (unit.isHub) renderHubWorkspace(panel, unit);
+      else renderPlaceholder(panel, unit);
+    }
+
+    window.__openUnit = (id) => { activeUnit = id; render(); };
+    render();
   </script>
 </body>
 </html>
