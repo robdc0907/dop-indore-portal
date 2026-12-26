@@ -168,7 +168,9 @@
     </section>
 
     <nav class="nav-card no-print" aria-label="Report Tabs">
-      <div class="tabs" id="tabBar"></div>
+      <div class="tabs" id="tabBar">
+        <a href="./annual-program.html" class="tab-btn">Annual Program</a>
+      </div>
     </nav>
 
     <main class="panel" id="reportContainer"></main>
@@ -178,10 +180,7 @@
     const ARTICLE_COUNT_CSV_URL =
       "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1VEZne_IV_KBN1QrDnbim3sB_kSKGyfe6uhrAZIEzR9TRpFg-3HtAXrzsjemHSPbj51BP5-KTD9wS/pub?gid=1004305780&single=true&output=csv";
 
-    const ANNUAL_PROGRAM_URL = "./annual-program.html";
-
-    const TABS = [
-      { id: "annual-program", label: "Annual Program", mode: "external-link", href: ANNUAL_PROGRAM_URL },
+    const REPORT_TABS = [
       { id: "mmu-monitoring", label: "MMU Monitoring", mode: "placeholder" },
       { id: "revenue", label: "Revenue", mode: "placeholder" },
       { id: "article-count", label: "Article Count", mode: "article-csv" },
@@ -272,20 +271,8 @@
 
     function renderTabs() {
       const bar = document.getElementById("tabBar");
-      bar.innerHTML = "";
-      TABS.forEach((tab) => {
-        if (tab.mode === "external-link") {
-          const link = document.createElement("a");
-          link.href = tab.href;
-          link.className = "tab-btn";
-          link.textContent = tab.label;
-          link.addEventListener("click", (e) => {
-            e.preventDefault();
-            window.location.assign(tab.href);
-          });
-          bar.appendChild(link);
-          return;
-        }
+      bar.innerHTML = `<a href="./annual-program.html" class="tab-btn">Annual Program</a>`;
+      REPORT_TABS.forEach((tab) => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `tab-btn ${tab.id === activeTabId ? "active" : ""}`;
@@ -296,6 +283,11 @@
         });
         bar.appendChild(btn);
       });
+    }
+
+    function filteredArticleRows() {
+      if (selectedDivision === "ALL") return articleRows;
+      return articleRows.filter((r) => r.division === selectedDivision);
     }
 
     function downloadArticleCsv() {
@@ -311,11 +303,6 @@
       a.href = URL.createObjectURL(blob);
       a.download = "article-count-report.csv";
       a.click();
-    }
-
-    function filteredArticleRows() {
-      if (selectedDivision === "ALL") return articleRows;
-      return articleRows.filter((r) => r.division === selectedDivision);
     }
 
     function renderArticleCountPanel(container) {
@@ -400,7 +387,7 @@
     function render() {
       renderTabs();
       const container = document.getElementById("reportContainer");
-      const tab = TABS.find((t) => t.id === activeTabId) || TABS[3];
+      const tab = REPORT_TABS.find((t) => t.id === activeTabId) || REPORT_TABS[2];
       if (tab.mode === "article-csv") {
         renderArticleCountPanel(container);
       } else {
