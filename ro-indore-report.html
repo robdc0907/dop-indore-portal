@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RO Indore • Daily Report</title>
+  <style>
+    :root {
+      --bg: #f4f6f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --accent: #dc2626;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    .container { max-width: 1320px; margin: 20px auto; padding: 0 16px 36px; }
+    .hero {
+      background: linear-gradient(110deg, #7f1d1d 0%, #dc2626 48%, #ea580c 100%);
+      color: #fff; border-radius: 16px; padding: 22px 26px;
+      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+    }
+    .hero h1 { margin: 4px 0; font-size: 26px; }
+    .hero p { margin: 0; opacity: 0.92; font-size: 13px; }
+    .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .btn.green { background: #15803d; color: #fff; border-color: #15803d; }
+    .btn.ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.45); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
+    .kpi { color: #fff; border-radius: 12px; padding: 16px 18px; }
+    .kpi.red { background: #b91c1c; } .kpi.green { background: #15803d; }
+    .kpi.blue { background: #1d4ed8; } .kpi.orange { background: #ea580c; }
+    .kpi .label { font-size: 11px; text-transform: uppercase; opacity: 0.9; font-weight: 700; }
+    .kpi .val { font-size: 24px; font-weight: 800; margin: 4px 0; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .badge { display: inline-block; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #dcfce7; color: #166534; }
+    .badge.warn { background: #fef3c7; color: #92400e; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+    th { background: #0f172a; color: #fff; font-size: 12px; }
+    td.num, th.num { text-align: right; }
+    tr.subtotal-row td { background: #eff6ff; color: #1e3a8a; font-weight: 700; border-top: 2px solid #93c5fd; }
+    tr.grandtotal-row td { background: #0f172a; color: #facc15; font-weight: 800; font-size: 14px; }
+    .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div>
+        <div style="font-size:12px;opacity:.9;text-transform:uppercase;letter-spacing:.08em;">Department of Posts • Indore Region</div>
+        <h1>RO Indore — Daily Report</h1>
+        <p>Division-wise &amp; Product-wise Article Count and Postage with Subtotals &amp; Grand Total</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+        <a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/edit?gid=1304236426#gid=1304236426" target="_blank" rel="noopener">Open Google Sheet</a>
+        <a class="btn ghost" href="./index.html">← Back to Portal</a>
+      </div>
+    </header>
+
+    <section class="kpis">
+      <div class="kpi red"><div class="label">Divisions</div><div class="val" id="kpiDivs">0</div></div>
+      <div class="kpi blue"><div class="label">Products</div><div class="val" id="kpiProds">0</div></div>
+      <div class="kpi green"><div class="label">Total Articles</div><div class="val" id="kpiArticles">0</div></div>
+      <div class="kpi orange"><div class="label">Total Postage (₹)</div><div class="val" id="kpiPostage">₹0.00</div></div>
+    </section>
+
+    <main class="card">
+      <div class="toolbar no-print">
+        <div class="filters">
+          <select id="divFilter" class="btn"><option value="ALL">All Divisions</option></select>
+          <select id="prodFilter" class="btn"><option value="ALL">All Products</option></select>
+          <button type="button" class="btn primary" id="refreshBtn">Refresh Live Sheet</button>
+          <button type="button" class="btn green" id="exportBtn">Export CSV</button>
+          <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
+        </div>
+        <span id="statusBadge" class="badge warn">Loading Google Sheet...</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Division Name</th>
+              <th>Product Name</th>
+              <th class="num">Article Count</th>
+              <th class="num">Postage (₹)</th>
+            </tr>
+          </thead>
+          <tbody id="reportBody">
+            <tr><td colspan="4" style="text-align:center;padding:24px;">Data load ho raha hai...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note">
+        Sheet columns expected: <strong>Division Name</strong>, <strong>Product Name</strong>, <strong>Article Count</strong>, and <strong>Postage</strong>. Division-wise Subtotal aur Grand Total automatically calculate hote hain.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const SHEET_CSV_URL =
+      "https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/export?format=csv&gid=1304236426";
+
+    let rawRows = [];
+
+    function parseCSV(text) {
+      const rows = [];
+      let row = [], cur = "", inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"') {
+          if (inQuotes && next === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === "," && !inQuotes) {
+          row.push(cur.trim()); cur = "";
+        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+          if (ch === "\r" && next === "\n") i++;
+          if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
+          row = []; cur = "";
+        } else {
+          cur += ch;
+        }
+      }
+      if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
+      return rows;
+    }
+
+    const toNum = (v) => Number(String(v ?? "0").replace(/[,₹\s]/g, "")) || 0;
+
+    function mapRows(csvText) {
+      const matrix = parseCSV(csvText).filter((r) => r.some((c) => String(c).trim() !== ""));
+      if (matrix.length < 2) return [];
+      let hIdx = 0;
+      for (let i = 0; i < Math.min(5, matrix.length); i++) {
+        const j = matrix[i].join(" ").toLowerCase();
+        if (j.includes("division") || j.includes("product") || j.includes("article") || j.includes("postage")) {
+          hIdx = i; break;
+        }
+      }
+      const headers = matrix[hIdx].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+      const find = (pred, fallback) => {
+        const idx = headers.findIndex(pred);
+        return idx >= 0 ? idx : fallback;
+      };
+      const divI = find((h) => h.includes("division"), 0);
+      const prodI = find((h) => h.includes("product") || h.includes("service"), 1);
+      const artI = find((h) => h.includes("article") || h.includes("count") || h.includes("qty"), 2);
+      const postI = find((h) => h.includes("postage") || h.includes("amount") || h.includes("revenue"), 3);
+
+      return matrix.slice(hIdx + 1).map((r) => {
+        const division = (r[divI] || "").trim();
+        const product = (r[prodI] || "").trim();
+        if (!division || division.toUpperCase() === "TOTAL" || division.toUpperCase().includes("GRAND TOTAL")) return null;
+        return {
+          division,
+          product: product || "Unspecified",
+          articles: toNum(r[artI]),
+          postage: toNum(r[postI])
+        };
+      }).filter(Boolean);
+    }
+
+    function populateFilters() {
+      const divSel = document.getElementById("divFilter");
+      const prodSel = document.getElementById("prodFilter");
+      const prevDiv = divSel.value, prevProd = prodSel.value;
+      const divs = [...new Set(rawRows.map((r) => r.division))].sort();
+      const prods = [...new Set(rawRows.map((r) => r.product))].sort();
+      divSel.innerHTML = `<option value="ALL">All Divisions</option>` + divs.map((d) => `<option value="${d}">${d}</option>`).join("");
+      prodSel.innerHTML = `<option value="ALL">All Products</option>` + prods.map((p) => `<option value="${p}">${p}</option>`).join("");
+      if (divs.includes(prevDiv)) divSel.value = prevDiv;
+      if (prods.includes(prevProd)) prodSel.value = prevProd;
+    }
+
+    function getFilteredAggregated() {
+      const dF = document.getElementById("divFilter").value;
+      const pF = document.getElementById("prodFilter").value;
+      const filtered = rawRows.filter((r) => (dF === "ALL" || r.division === dF) && (pF === "ALL" || r.product === pF));
+
+      // Group by Division -> Product
+      const map = new Map();
+      filtered.forEach((r) => {
+        if (!map.has(r.division)) map.set(r.division, new Map());
+        const pMap = map.get(r.division);
+        const cur = pMap.get(r.product) || { articles: 0, postage: 0 };
+        cur.articles += r.articles;
+        cur.postage += r.postage;
+        pMap.set(r.product, cur);
+      });
+      return map;
+    }
+
+    function render() {
+      const grouped = getFilteredAggregated();
+      const body = document.getElementById("reportBody");
+      const divKeys = [...grouped.keys()].sort();
+      if (!divKeys.length) {
+        body.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;">Koi matching record nahi mila.</td></tr>`;
+        document.getElementById("kpiDivs").textContent = "0";
+        document.getElementById("kpiProds").textContent = "0";
+        document.getElementById("kpiArticles").textContent = "0";
+        document.getElementById("kpiPostage").textContent = "₹0.00";
+        return;
+      }
+
+      let html = "";
+      let grandArt = 0, grandPost = 0;
+      const uniqueProds = new Set();
+
+      divKeys.forEach((div) => {
+        const pMap = grouped.get(div);
+        const pKeys = [...pMap.keys()].sort();
+        let subArt = 0, subPost = 0;
+        pKeys.forEach((prod) => {
+          uniqueProds.add(prod);
+          const v = pMap.get(prod);
+          subArt += v.articles;
+          subPost += v.postage;
+          html += `<tr>
+            <td>${div}</td>
+            <td>${prod}</td>
+            <td class="num">${v.articles.toLocaleString("en-IN")}</td>
+            <td class="num">₹${v.postage.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+          </tr>`;
+        });
+        grandArt += subArt;
+        grandPost += subPost;
+        html += `<tr class="subtotal-row">
+          <td colspan="2">${div} — Subtotal</td>
+          <td class="num">${subArt.toLocaleString("en-IN")}</td>
+          <td class="num">₹${subPost.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+        </tr>`;
+      });
+
+      html += `<tr class="grandtotal-row">
+        <td colspan="2">GRAND TOTAL</td>
+        <td class="num">${grandArt.toLocaleString("en-IN")}</td>
+        <td class="num">₹${grandPost.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+      </tr>`;
+
+      body.innerHTML = html;
+      document.getElementById("kpiDivs").textContent = divKeys.length;
+      document.getElementById("kpiProds").textContent = uniqueProds.size;
+      document.getElementById("kpiArticles").textContent = grandArt.toLocaleString("en-IN");
+      document.getElementById("kpiPostage").textContent = "₹" + grandPost.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function exportCsv() {
+      const grouped = getFilteredAggregated();
+      const lines = ["Division Name,Product Name,Article Count,Postage"];
+      let grandArt = 0, grandPost = 0;
+      [...grouped.keys()].sort().forEach((div) => {
+        const pMap = grouped.get(div);
+        let subArt = 0, subPost = 0;
+        [...pMap.keys()].sort().forEach((prod) => {
+          const v = pMap.get(prod);
+          subArt += v.articles; subPost += v.postage;
+          lines.push(`"${div}","${prod}",${v.articles},${v.postage.toFixed(2)}`);
+        });
+        grandArt += subArt; grandPost += subPost;
+        lines.push(`"${div} Subtotal","",${subArt},${subPost.toFixed(2)}`);
+      });
+      lines.push(`"GRAND TOTAL","",${grandArt},${grandPost.toFixed(2)}`);
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "ro-indore-daily-report.csv";
+      a.click();
+    }
+
+    async function loadSheet() {
+      const badge = document.getElementById("statusBadge");
+      badge.className = "badge warn";
+      badge.textContent = "Syncing Google Sheet...";
+      try {
+        const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        rawRows = mapRows(text);
+        if (!rawRows.length) throw new Error("No valid rows");
+        populateFilters();
+        render();
+        badge.className = "badge";
+        badge.textContent = `Live • ${rawRows.length} rows loaded`;
+      } catch (e) {
+        badge.className = "badge warn";
+        badge.textContent = "Sheet not public / CORS blocked — Publish to web (CSV) zaroor karein";
+        document.getElementById("reportBody").innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;">Google Sheet load nahi hui. Sheet me <strong>File → Share → Publish to web → CSV</strong> karein.</td></tr>`;
+      }
+    }
+
+    document.getElementById("divFilter").addEventListener("change", render);
+    document.getElementById("prodFilter").addEventListener("change", render);
+    document.getElementById("refreshBtn").addEventListener("click", loadSheet);
+    document.getElementById("exportBtn").addEventListener("click", exportCsv);
+    loadSheet();
+  </script>
+</body>
+</html>
