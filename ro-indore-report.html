@@ -112,6 +112,7 @@
       color: #166534;
     }
     .badge.warn { background: #fef3c7; color: #92400e; }
+    .badge.err { background: #fee2e2; color: #991b1b; }
 
     #exportArea {
       background: #ffffff;
@@ -173,6 +174,20 @@
     }
     tr.grand-row td:first-child { text-align: left; }
 
+    .fallback-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border: 1px dashed #94a3b8;
+      border-radius: 10px;
+      background: #f8fafc;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
     .placeholder-section {
       border: 1px dashed #94a3b8;
       background: #f8fafc;
@@ -239,6 +254,11 @@
           </table>
         </div>
       </div>
+
+      <div class="fallback-box no-print">
+        <span><strong>Sheet Sync Tip:</strong> Google Sheet me <em>File &rarr; Share &rarr; Publish to web &rarr; CSV</em> on rakhein, ya fallback ke liye CSV/Excel file upload karein:</span>
+        <input type="file" id="localFileInput" accept=".csv,.xlsx,.xls" />
+      </div>
     </main>
 
     <section class="card hidden" id="placeholderPanel">
@@ -254,8 +274,16 @@
   <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
     (function () {
-      const SHEET_CSV_URL =
-        "https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/export?format=csv&gid=1304236426";
+      const SHEET_ID = "1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo";
+      const SHEET_GID = "1304236426";
+      // Optional: paste a "Publish to web -> CSV" (2PACX) URL here if available
+      const PUBLISHED_CSV_URL = "";
+
+      const CANDIDATE_URLS = [
+        PUBLISHED_CSV_URL,
+        `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}`,
+        `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`
+      ].filter(Boolean);
 
       const DIVISION_NAME_MAP = {
         "23530016": "Indore Division",
@@ -339,22 +367,22 @@
         return new Date().toLocaleDateString("en-IN");
       }
 
-      function mapSheet(csvText) {
-        const matrix = parseCSV(csvText).filter(function (r) {
-          return r.some(function (c) { return String(c).trim() !== ""; });
+      function mapMatrix(matrix) {
+        const clean = matrix.filter(function (r) {
+          return r.some(function (c) { return String(c == null ? "" : c).trim() !== ""; });
         });
-        if (matrix.length < 2) return [];
-        reportDateLabel = detectDate(matrix);
+        if (clean.length < 2) return [];
+        reportDateLabel = detectDate(clean);
 
         let hIdx = 0;
-        for (let i = 0; i < Math.min(6, matrix.length); i++) {
-          const j = matrix[i].join(" ").toLowerCase();
+        for (let i = 0; i < Math.min(6, clean.length); i++) {
+          const j = clean[i].join(" ").toLowerCase();
           if (j.indexOf("division") >= 0 || j.indexOf("product") >= 0 || j.indexOf("article") >= 0 || j.indexOf("postage") >= 0) {
             hIdx = i;
             break;
           }
         }
-        const headers = matrix[hIdx].map(function (h) { return h.toLowerCase().replace(/[^a-z0-9]/g, ""); });
+        const headers = clean[hIdx].map(function (h) { return String(h || "").toLowerCase().replace(/[^a-z0-9]/g, ""); });
         const find = function (fn, fb) {
           const idx = headers.findIndex(fn);
           return idx >= 0 ? idx : fb;
@@ -365,7 +393,7 @@
         const postI = find(function (h) { return h.indexOf("postage") >= 0 || h.indexOf("amount") >= 0; }, 3);
         const dateI = headers.findIndex(function (h) { return h.indexOf("date") >= 0; });
 
-        return matrix.slice(hIdx + 1).map(function (r) {
+        return clean.slice(hIdx + 1).map(function (r) {
           const rawDiv = String(r[divI] || "").trim();
           const prod = String(r[prodI] || "").trim();
           if (!rawDiv || rawDiv.toUpperCase() === "TOTAL" || rawDiv.toUpperCase().indexOf("GRAND") >= 0) return null;
@@ -404,7 +432,7 @@
         if (divs.indexOf(prev) >= 0) sel.value = prev;
       }
 
-      function renderPivot() {
+      function renderPivot(emptyMsg) {
         document.getElementById("pivotTitle").textContent =
           'Product Wise Analysis Report For Date "' + reportDateLabel + '"';
         const map = buildPivotMap();
@@ -412,7 +440,9 @@
         const body = document.getElementById("pivotBody");
 
         if (!divKeys.length) {
-          body.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:20px;">Sheet data load nahi hua — Publish to web (CSV) check karein.</td></tr>';
+          body.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:20px;">' +
+            esc(emptyMsg || "Sheet data load nahi hua — Publish to web (CSV) check karein ya file upload karein.") +
+            "</td></tr>";
           return;
         }
 
@@ -438,44 +468,4 @@
           }
         });
 
-        html += '<tr class="grand-row"><td>Grand Total</td><td>' + grandArt + "</td><td>" + grandPost + "</td></tr>";
-        body.innerHTML = html;
-
-        body.querySelectorAll(".toggle-btn").forEach(function (btn) {
-          btn.onclick = function () {
-            const d = btn.getAttribute("data-div");
-            if (collapsedDivs.has(d)) collapsedDivs.delete(d);
-            else collapsedDivs.add(d);
-            renderPivot();
-          };
-        });
-      }
-
-      async function loadSheet() {
-        const badge = document.getElementById("statusBadge");
-        badge.className = "badge warn";
-        badge.textContent = "Syncing Google Sheet...";
-        try {
-          const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now(), { cache: "no-store" });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const text = await res.text();
-          rawRows = mapSheet(text);
-          updateFilterOptions();
-          renderPivot();
-          if (rawRows.length) {
-            badge.className = "badge";
-            badge.textContent = "Live • " + rawRows.length + " rows";
-          } else {
-            badge.className = "badge warn";
-            badge.textContent = "Sheet empty / CSV format mismatch";
-          }
-        } catch (err) {
-          rawRows = [];
-          renderPivot();
-          badge.className = "badge warn";
-          badge.textContent = "Sheet not public / Publish to web (CSV) required";
-        }
-      }
-
-      function safeFileDate() {
-        return reportDateLabel.replace(/[^a-
+        html += '<tr class="grand-row"><td>Grand
