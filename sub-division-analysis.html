@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Article / Revenue Analysis Portal • Indore Postal Region</title>
+  <style>
+    :root {
+      --bg: #f3f4f8;
+      --card: #ffffff;
+      --ink: #111827;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --plum-dark: #2a0845;
+      --plum-mid: #4a148c;
+      --accent: #6d28d9;
+      --green: #16a34a;
+      --red: #dc2626;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .wrap { max-width: 1440px; margin: 18px auto; padding: 0 14px 42px; }
+
+    /* Top Banner */
+    .topbar {
+      background: linear-gradient(95deg, #24073b 0%, #3b0d5e 45%, #5b187a 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 18px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 14px 28px -16px rgba(36, 7, 59, 0.55);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; }
+    .brand-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      background: #fff; color: #be123c;
+      display: grid; place-items: center; font-weight: 900; font-size: 20px;
+      flex-shrink: 0;
+    }
+    .dept-pill {
+      display: inline-block; background: #6d28d9; color: #fff;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+      padding: 3px 9px; border-radius: 6px; text-transform: uppercase;
+    }
+    .topbar h1 { margin: 5px 0 2px; font-size: 24px; letter-spacing: -0.01em; }
+    .topbar p { margin: 0; font-size: 12px; opacity: 0.9; letter-spacing: 0.03em; }
+
+    .top-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .pill-live {
+      background: #16a34a; color: #fff; border: none;
+      padding: 8px 13px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      cursor: pointer;
+    }
+    .pill-live.warn { background: #d97706; }
+    .pill-live.err { background: #dc2626; }
+    .btn-top {
+      border: 1px solid rgba(255,255,255,0.28);
+      background: rgba(255,255,255,0.12);
+      color: #fff; padding: 8px 13px; border-radius: 9px;
+      font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-top.excel { background: #16a34a; border-color: #16a34a; }
+
+    /* Sub-navigation tabs */
+    .subtabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .subtab {
+      border: 1px solid var(--line); background: #fff; color: #1f2937;
+      padding: 9px 15px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px;
+    }
+    .subtab.active {
+      background: #5b21b6; color: #fff; border-color: #5b21b6;
+      box-shadow: 0 8px 18px -10px rgba(91, 33, 182, 0.7);
+    }
+
+    /* Filter Matrix */
+    .filter-card {
+      background: var(--card); border: 1px solid #e5e7eb; border-radius: 16px;
+      padding: 18px 20px; margin-top: 14px;
+      box-shadow: 0 8px 24px -18px rgba(17, 24, 39, 0.3);
+    }
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(260px, 1fr));
+      gap: 18px 24px;
+    }
+    .f-group-head {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      font-size: 12px; font-weight: 800; color: #1f2937; margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .f-links a { color: #2563eb; text-decoration: none; font-weight: 600; font-size: 11px; text-transform: none; }
+    .f-links a:hover { text-decoration: underline; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+    .chip {
+      border: 1px solid #cbd5e1; background: #fff; color: #334155;
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      user-select: none;
+    }
+    .chip.active {
+      background: #ede9fe; border-color: #7c3aed; color: #4c1d95; font-weight: 700;
+    }
+    .chip.solid.active {
+      background: #5b21b6; border-color: #5b21b6; color: #fff;
+    }
+    .select-box {
+      width: 100%; border: 1px solid #cbd5e1; border-radius: 10px;
+      padding: 8px 12px; font-size: 13px; background: #fff; color: #111827;
+    }
+
+    /* Report Matrix Card */
+    .report-card {
+      background: var(--card); border: 1px solid #e5e7eb; border-radius: 16px;
+      margin-top: 16px; overflow: hidden;
+      box-shadow: 0 10px 26px -18px rgba(17, 24, 39, 0.35);
+    }
+    .report-head {
+      background: linear-gradient(90deg, #2d0a4e 0%, #4c1d95 100%);
+      color: #fff; padding: 14px 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .report-head h2 { margin: 0; font-size: 17px; }
+    .report-meta { font-size: 12px; opacity: 0.9; margin-top: 3px; }
+    .exp-btns { display: flex; gap: 7px; flex-wrap: wrap; }
+    .exp-btn {
+      border: none; color: #fff; padding: 7px 12px; border-radius: 8px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .exp-excel { background: #16a34a; }
+    .exp-pdf { background: #dc2626; }
+    .exp-jpg { background: #2563eb; }
+
+    .table-scroll { overflow-x: auto; max-height: 620px; }
+    table.matrix { width: 100%; border-collapse: collapse; font-size: 12px; }
+    table.matrix th, table.matrix td {
+      border: 1px solid #cbd5e1; padding: 6px 8px; white-space: nowrap;
+    }
+    table.matrix thead th { position: sticky; top: 0; z-index: 2; text-align: center; font-weight: 700; }
+    .th-sticky { left: 0; z-index: 4 !important; background: #e2e8f0 !important; text-align: left !important; }
+    .th-month-a { background: #bbf7d0 !important; color: #14532d; }
+    .th-month-b { background: #fed7aa !important; color: #7c2d12; }
+    .th-month-c { background: #ddd6fe !important; color: #4c1d95; }
+    .th-total { background: #bae6fd !important; color: #0c4a6e; }
+    .sub-parcel { background: #dcfce7 !important; }
+    .sub-irgb { background: #dbeafe !important; }
+    .sub-mo { background: #ffedd5 !important; }
+    .sub-tot { background: #e0f2fe !important; }
+    td.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.total-row td { background: #f1f5f9; font-weight: 800; }
+    .diag-bar {
+      padding: 10px 16px; font-size: 12px; color: #475569; background: #f8fafc;
+      border-top: 1px solid #e2e8f0; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 1024px) { .filter-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">✉</div>
+        <div>
+          <span class="dept-pill">Department of Posts</span>
+          <h1>ARTICLE / REVENUE ANALYSIS PORTAL INDORE POSTAL REGION</h1>
+          <p>SUB DIVISION WISE ARTICLE &amp; REVENUE ANALYSIS (PARCEL · IRGB · MO)</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" class="pill-live" id="statusPill">● Live Connected</button>
+        <button type="button" class="btn-top" id="dataCheckBtn">⚙ Data Check</button>
+        <button type="button" class="btn-top excel" id="completeExcelBtn">📄 Complete Excel</button>
+        <a class="btn-top" href="./RMS%20Portal.html">← RMS Portal</a>
+      </div>
+    </header>
+
+    <nav class="subtabs" id="subTabs">
+      <button type="button" class="subtab active" data-view="summary">📊 Summary</button>
+      <button type="button" class="subtab" data-view="office">🔍 Detailed Office View</button>
+      <button type="button" class="subtab" data-view="topbottom">⭐ Top 20 / Bottom 20</button>
+      <button type="button" class="subtab" data-view="compare">📈 Multi Month Compare</button>
+    </nav>
+
+    <section class="filter-card">
+      <div class="filter-grid">
+        <!-- VIEW LEVEL -->
+        <div>
+          <div class="f-group-head">🔍 VIEW LEVEL</div>
+          <div class="chip-row" id="viewLevelChips">
+            <button type="button" class="chip solid active" data-level="division">Division View</button>
+            <button type="button" class="chip solid" data-level="subdivision">Sub Division View</button>
+            <button type="button" class="chip solid" data-level="region">Region View</button>
+          </div>
+        </div>
+
+        <!-- MONTH -->
+        <div>
+          <div class="f-group-head">
+            📅 MONTH
+            <span class="f-links">
+              <a href="#" data-month-preset="all">All</a> ·
+              <a href="#" data-month-preset="none">None</a> ·
+              <a href="#" data-month-preset="q1">Q1</a> ·
+              <a href="#" data-month-preset="q2">Q2</a> ·
+              <a href="#" data-month-preset="till">Till Date</a>
+            </span>
+          </div>
+          <div class="chip-row" id="monthChips"></div>
+        </div>
+
+        <!-- VERTICAL -->
+        <div>
+          <div class="f-group-head">
+            🎯 VERTICAL
+            <span class="f-links">
+              <a href="#" id="vertAll">All</a> · <a href="#" id="vertNone">None</a>
+            </span>
+          </div>
+          <div class="chip-row" id="verticalChips">
+            <button type="button" class="chip active" data-vert="PARCEL">☑ Parcel</button>
+            <button type="button" class="chip active" data-vert="IRGB">☑ IRGB</button>
+            <button type="button" class="chip active" data-vert="MO">☑ MO (MO + Speed Post + Other)</button>
+          </div>
+        </div>
+
+        <!-- SHOW -->
+        <div>
+          <div class="f-group-head">
+            📊 SHOW
+            <span class="f-links">
+              <a href="#" id="showAll">All</a> · <a href="#" id="showNone">None</a>
+            </span>
+          </div>
+          <div class="chip-row" id="showChips">
+            <button type="button" class="chip active" data-show="article">☑ Article</button>
+            <button type="button" class="chip active" data-show="revenue">☑ Revenue</button>
+          </div>
+        </div>
+
+        <!-- CLASS -->
+        <div>
+          <div class="f-group-head">
+            🏷 CLASS
+            <span class="f-links">
+              <a href="#" id="classAll">All</a> · <a href="#" id="classNone">None</a>
+            </span>
+          </div>
+          <div class="chip-row" id="classChips"></div>
+        </div>
+
+        <!-- DIVISION -->
+        <div>
+          <div class="f-group-head">🏛 DIVISION</div>
+          <select class="select-box" id="divisionSelect">
+            <option value="ALL">All Divisions</option>
+          </select>
+        </div>
+
+        <!-- SUB DIVISION -->
+        <div>
+          <div class="f-group-head">🏢 SUB DIVISION</div>
+          <select class="select-box" id="subDivisionSelect">
+            <option value="ALL">All Sub Divisions</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="report-card" id="exportReportCard">
+      <div class="report-head">
+        <div>
+          <h2 id="reportHeading">Summary - Division View</h2>
+          <div class="report-meta" id="reportMeta">Syncing Google Sheet...</div>
+        </div>
+        <div class="exp-btns">
+          <button type="button" class="exp-btn exp-excel" id="exportExcelBtn">Excel</button>
+          <button type="button" class="exp-btn exp-pdf" id="exportPdfBtn">PDF</button>
+          <button type="button" class="exp-btn exp-jpg" id="exportJpgBtn">JPEG</button>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="matrix" id="matrixTable">
+          <thead id="matrixHead"></thead>
+          <tbody id="matrixBody"></tbody>
+        </table>
+      </div>
+
+      <div class="diag-bar">
+        <span id="diagText">Source: published CSV (gid=122875167)</span>
+        <input type="file" id="fallbackFile" accept=".csv,.xlsx,.xls" />
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script>
+    (function () {
+      const SHEET_CSV_URL =
+        "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1VEZne_IV_KBN1QrDnbim3sB_kSKGyfe6uhrAZIEzR9TRpFg-3HtAXrzsjemHSPbj51BP5-KTD9wS/pub?gid=122875167&single=true&output=csv";
+
+      const MONTH_ORDER = [
+        "April", "May", "June", "July", "August", "September", "October",
+        "November", "December", "January", "February", "March"
+      ];
+      const VERTICALS = ["PARCEL", "IRGB", "MO"];
+      const DEFAULT_CLASSES = ["BNPL", "BO", "BPC", "HO", "IDC", "RMS", "SO"];
+
+      let rawRecords = [];
+      let state = {
+        subTab: "summary",
+        viewLevel: "division",
+        months: new Set(),
+        verticals: new Set(VERTICALS),
+        shows: new Set(["article", "revenue"]),
+        classes: new Set(DEFAULT_CLASSES),
+        division: "ALL",
+        subDivision: "ALL"
+      };
+
+      const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+
+      const num = (v) => {
+        const n = Number(String(v ?? "0").replace(/[,₹\s]/g, ""));
+        return Number.isFinite(n) ? n : 0;
+      };
+
+      function normalizeMonth(val) {
+        const s = String(val || "").trim().toLowerCase();
+        const map = {
+          apr: "April", april: "April", may: "May", jun: "June", june: "June",
+          jul: "July", july: "July", aug: "August", august: "August",
+          sep: "September", sept: "September", september: "September",
+          oct: "October", october: "October", nov: "November", november: "November",
+          dec: "December", december: "December", jan: "January", january: "January",
+          feb: "February", february: "February", mar: "March", march: "March"
+        };
+        return map[s] || String(val || "").trim();
+      }
+
+      function normalizeVertical(val) {
+        const s = String(val || "").trim().toUpperCase();
+        if (s.includes("PARCEL")) return "PARCEL";
+        if (s.includes("IRGB")) return "IRGB";
+        return "MO";
+      }
+
+      function parseCSV(text) {
+        const rows = [];
+        let row = [], cur = "", q = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i], nx = text[i + 1];
+          if (ch === '"') {
+            if (q && nx === '"') { cur += '"'; i++; } else q = !q;
+          } else if (ch === "," && !q) {
+            row.push(cur.trim()); cur = "";
+          } else if ((ch === "\n" || ch === "\r") && !q) {
+            if (ch === "\r" && nx === "\n") i++;
+            if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
+            row = []; cur = "";
+          } else cur += ch;
+        }
+        if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
+        return rows;
+      }
+
+      function mapRows(matrix) {
+        const clean = matrix.filter((r) => r.some((c) => String(c || "").trim() !== ""));
+        if (clean.length < 2) return [];
+        const h = clean[0].map((x) => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, ""));
+        const idx = (pred, fb) => {
+          const i = h.findIndex(pred);
+          return i >= 0 ? i : fb;
+        };
+        const iDiv = idx((x) => x.includes("division") && !x.includes("sub"), 0);
+        const iSub = idx((x) => x.includes("subdivision") || x.includes("subdiv"), 1);
+        const iOff = idx((x) => x.includes("office") || x.includes("count"), -1);
+        const iMon = idx((x) => x.includes("month"), 2);
+        const iVer = idx((x) => x.includes("vertical"), 3);
+        const iCls = idx((x) => x.includes("class"), 4);
+        const iArt = idx((x) => x.includes("article"), 5);
+        const iRev = idx((x) => x.includes("revenue") || x.includes("amount") || x.includes("postage"), 6);
+
+        return clean.slice(1).map((r) => ({
+          division: String(r[iDiv] || "Unknown Division").trim(),
+          subDivision: String(r[iSub] || "General").trim(),
+          offices: iOff >= 0 ? num(r[iOff]) : 1,
+          month: normalizeMonth(r[iMon] || "April"),
+          vertical: normalizeVertical(r[iVer] || "MO"),
+          cls: String(r[iCls] || "SO").trim().toUpperCase(),
+          article: num(r[iArt]),
+          revenue: num(r[iRev])
+        })).filter((x) => x.division);
+      }
+
+      function buildFilterControls() {
+        const monthsFound = Array.from(new Set(rawRecords.map((r) => r.month))).sort((a, b) => {
+          const ia = MONTH_ORDER.indexOf(a), ib = MONTH_ORDER.indexOf(b);
+          return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+        });
+        if (!state.months.size && monthsFound.length) {
+          monthsFound.forEach((m) => state.months.add(m));
+        }
+
+        const mWrap = document.getElementById("monthChips");
+        mWrap.innerHTML = monthsFound.map((m) =>
+          `<button type="button" class="chip ${state.months.has(m) ? "active" : ""}" data-month="${esc(m)}">${state.months.has(m) ? "☑" : "☐"} ${esc(m)}</button>`
+        ).join("");
+        mWrap.querySelectorAll("[data-month]").forEach((btn) => {
+          btn.onclick = () => {
+            const m = btn.dataset.month;
+            if (state.months.has(m)) state.months.delete(m); else state.months.add(m);
+            buildFilterControls();
+            renderMatrix();
+          };
+        });
+
+        const classesFound = Array.from(new Set([
+          ...DEFAULT_CLASSES,
+          ...rawRecords.map((r) => r.cls).filter(Boolean)
+        ])).sort();
+        const cWrap = document.getElementById("classChips");
+        cWrap.innerHTML = classesFound.map((c) =>
+          `<button type="button" class="chip ${state.classes.has(c) ? "active" : ""}" data-class="${esc(c)}">${state.classes.has(c) ? "☑" : "☐"} ${esc(c)}</button>`
+        ).join("");
+        cWrap.querySelectorAll("[data-class]").forEach((btn) => {
+          btn.onclick = () => {
+            const c = btn.dataset.class;
+            if (state.classes.has(c)) state.classes.delete(c); else state.classes.add(c);
+            buildFilterControls();
+            renderMatrix();
+          };
+        });
+
+        const divs = Array.from(new Set(rawRecords.map((r) => r.division))).sort();
+        const dSel = document.getElementById("divisionSelect");
+        dSel.innerHTML = `<option value="ALL">All Divisions (${divs.length})</option>` +
+          divs.map((d) => `<option value="${esc(d)}" ${d === state.division ? "selected" : ""}>${esc(d)}</option>`).join("");
+
+        const subs = Array.from(new Set(rawRecords
+          .filter((r) => state.division === "ALL" || r.division === state.division)
+          .map((r) => r.subDivision))).sort();
+        const sSel = document.getElementById("subDivisionSelect");
+        sSel.innerHTML = `<option value="ALL">All Sub Divisions (${subs.length})</option>` +
+          subs.map((s) => `<option value="${esc(s)}" ${s === state.subDivision ? "selected" : ""}>${esc(s)}</option>`).join("");
+      }
+
+      function filteredRecords() {
+        return rawRecords.filter((r) =>
+          (state.months.size === 0 || state.months.has(r.month)) &&
+          (state.verticals.size === 0 || state.verticals.has(r.vertical)) &&
+          (state.classes.size === 0 || state.classes.has(r.cls)) &&
+          (state.division === "ALL" || r.division === state.division) &&
+          (state.subDivision === "ALL" || r.subDivision === state.subDivision)
+        );
+      }
+
+      function rowKey(r) {
+        if (state.viewLevel === "region") return "Indore Postal Region";
+        if (state.viewLevel === "subdivision") return `${r.division} — ${r.subDivision}`;
+        return r.division;
+      }
+
+      function renderMatrix() {
+        const rows = filteredRecords();
+        const activeMonths = Array.from(state.months).sort((a, b) => {
+          const ia = MONTH_ORDER.indexOf(a), ib = MONTH_ORDER.indexOf(b);
+          return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+        });
+        const activeVerts = VERTICALS.filter((v) => state.verticals.has(v));
+        const showArt = state.shows.has("article");
+        const showRev = state.shows.has("revenue");
+        const metrics = [...(showArt ? ["article"] : []), ...(showRev ? ["revenue"] : [])];
+        if (!metrics.length) metrics.push("article");
+
+        const groups = new Map();
+        rows.forEach((r) => {
+          const k = rowKey(r);
+          if (!groups.has(k)) groups.set(k, { label: k, offices: new Set(), cells: {} });
+          const g = groups.get(k);
+          g.offices.add(r.subDivision);
+          const ck = `${r.month}|${r.vertical}`;
+          if (!g.cells[ck]) g.cells[ck] = { article: 0, revenue: 0 };
+          g.cells[ck].article += r.article;
+          g.cells[ck].revenue += r.revenue;
+        });
+
+        const colsPerMonth = activeVerts.length * metrics.length;
+        const head = document.getElementById("matrixHead");
+        const body = document.getElementById("matrixBody");
+
+        let h1 = `<th rowspan="3" class="th-sticky">#</th><th rowspan="3" class="th-sticky">Division / Sub Division</th><th rowspan="3" class="th-sticky">Offices</th>`;
+        activeMonths.forEach((m, i) => {
+          const cls = i % 3 === 0 ? "th-month-a" : i % 3 === 1 ? "th-month-b" : "th-month-c";
+          h1 += `<th colspan="${Math.max(1, colsPerMonth)}" class="${cls}">${esc(m)}</th>`;
+        });
+        h1 += `<th colspan="${Math.max(1, colsPerMonth)}" class="th-total">Total</th>`;
+
+        let h2 = "";
+        const blocks = [...activeMonths, "__TOTAL__"];
+        blocks.forEach((m) => {
+          activeVerts.forEach((v) => {
+            const c = v === "PARCEL" ? "sub-parcel" : v === "IRGB" ? "sub-irgb" : "sub-mo";
+            h2 += `<th colspan="${metrics.length}" class="${c}">${v === "MO" ? "MO" : v === "PARCEL" ? "Parcel" : "IRGB"}</th>`;
+          });
+        });
+
+        let h3 = "";
+        blocks.forEach(() => {
+          activeVerts.forEach(() => {
+            metrics.forEach((mt) => {
+              h3 += `<th>${mt === "article" ? "Article" : "Revenue"}</th>`;
+            });
+          });
+        });
+
+        head.innerHTML = `<tr>${h1}</tr><tr>${h2}</tr><tr>${h3}</tr>`;
+
+        const grand = {};
+        const sortedGroups = Array.from(groups.values()).sort((a, b) => a.label.localeCompare(b.label));
+        let bHtml = "";
+
+        sortedGroups.forEach((g, idx) => {
+          let tds = `<td>${idx + 1}</td><td><strong>${esc(g.label)}</strong></td><td class="num">${g.offices.size}</td>`;
+          activeMonths.forEach((m) => {
+            activeVerts.forEach((v) => {
+              const cell = g.cells[`${m}|${v}`] || { article: 0, revenue: 0 };
+              metrics.forEach((mt) => {
+                const val = cell[mt];
+                const gk = `${m}|${v}|${mt}`;
+                grand[gk] = (grand[gk] || 0) + val;
+                tds += `<td class="num">${val.toLocaleString("en-IN")}</td>`;
+              });
+            });
+          });
+          activeVerts.forEach((v) => {
+            const totA = activeMonths.reduce((s, m) => s + ((g.cells[`${m}|${v}`] || {}).article || 0), 0);
+            const totR = activeMonths.reduce((s, m) => s + ((g.cells[`${m}|${v}`] || {}).revenue || 0), 0);
+            metrics.forEach((mt) => {
+              const val = mt === "article" ? totA : totR;
+              const gk = `TOTAL|${v}|${mt}`;
+              grand[gk] = (grand[gk] || 0) + val;
+              tds += `<td class="num">${val.toLocaleString("en-IN")}</td>`;
+            });
+          });
+          bHtml += `<tr>${tds}</tr>`;
+        });
+
+        let gTds = `<td></td><td>Grand Total</td><td class="num">${sortedGroups.length}</td>`;
+        activeMonths.forEach((m) => {
+          activeVerts.forEach((v) => {
+            metrics.forEach((mt) => {
+              gTds += `<td class="num">${(grand[`${m}|${v}|${mt}`] || 0).toLocaleString("en-IN")}</td>`;
+            });
+          });
+        });
+        activeVerts.forEach((v) => {
+          metrics.forEach((mt) => {
+            gTds += `<td class="num">${(grand[`TOTAL|${v}|${mt}`] || 0).toLocaleString("en-IN")}</td>`;
+          });
+        });
+        bHtml += `<tr class="total-row">${gTds}</tr>`;
+
+        body.innerHTML = bHtml || `<tr><td colspan="10" style="text-align:center;padding:20px;">No matching rows for selected filters.</td></tr>`;
+
+        const levelName = state.viewLevel === "region" ? "Region View" : state.viewLevel === "subdivision" ? "Sub Division View" : "Division View";
+        document.getElementById("reportHeading").textContent = `${state.subTab.toUpperCase()} - ${levelName}`;
+        document.getElementById("reportMeta").textContent =
+          `Months: ${activeMonths.join(", ") || "None"} | Vertical: ${activeVerts.join(", ")} | Division: ${state.division} | ${rows.length} records`;
+      }
+
+      async function loadSheet() {
+        const pill = document.getElementById("statusPill");
+        pill.className = "pill-live warn";
+        pill.textContent = "● Syncing...";
+        try {
+          const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const text = await res.text();
+          rawRecords = mapRows(parseCSV(text));
+          buildFilterControls();
+          renderMatrix();
+          pill.className = "pill-live";
+          pill.textContent = `● Live Connected (${rawRecords.length} rows)`;
+          document.getElementById("diagText").textContent = `Synced ${rawRecords.length} rows from gid=122875167`;
+        } catch (e) {
+          pill.className = "pill-live err";
+          pill.textContent = "● Sync Error";
+          document.getElementById("diagText").textContent = `Fetch error: ${e.message}. Upload CSV/Excel file on right.`;
+          renderMatrix();
+        }
+      }
+
+      // Wire events
+      document.querySelectorAll("#subTabs .subtab").forEach((b) => {
+        b.onclick = () => {
+          document.querySelectorAll("#subTabs .subtab").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          state.subTab = b.dataset.view;
+          renderMatrix();
+        };
+      });
+      document.querySelectorAll("#viewLevelChips .chip").forEach((b) => {
+        b.onclick = () => {
+          document.querySelectorAll("#viewLevelChips .chip").forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          state.viewLevel = b.dataset.level;
+          renderMatrix();
+        };
+      });
+      document.querySelectorAll("#verticalChips .chip").forEach((b) => {
+        b.onclick = () => {
+          const v = b.dataset.vert;
+          if (state.verticals.has(v)) state.verticals.delete(v); else state.verticals.add(v);
+          b.classList.toggle("active", state.verticals.has(v));
+          renderMatrix();
+        };
+      });
+      document.querySelectorAll("#showChips .chip").forEach((b) => {
+        b.onclick = () => {
+          const s = b.dataset.show;
+          if (state.shows.has(s)) state.shows.delete(s); else state.shows.add(s);
+          b.classList.toggle("active", state.shows.has(s));
+          renderMatrix();
+        };
+      });
+
+      document.querySelectorAll("[data-month-preset]").forEach((a) => {
+        a.onclick = (e) => {
+          e.preventDefault();
+          const p = a.dataset.monthPreset;
+          const all = Array.from(new Set(rawRecords.map((r) => r.month)));
+          state.months.clear();
+          if (p === "all" || p === "till") all.forEach((m) => state.months.add(m));
+          if (p === "q1") ["April", "May", "June"].forEach((m) => state.months.add(m));
+          if (p === "q2") ["July", "August", "September"].forEach((m) => state.months.add(m));
+          buildFilterControls();
+          renderMatrix();
+        };
+      });
+
+      document.getElementById("vertAll").onclick = (e) => { e.preventDefault(); VERTICALS.forEach((v) => state.verticals.add(v)); document.querySelectorAll("#verticalChips .chip").forEach((c) => c.classList.add("active")); renderMatrix(); };
+      document.getElementById("vertNone").onclick = (e) => { e.preventDefault(); state.verticals.clear(); document.querySelectorAll("#verticalChips .chip").forEach((c) => c.classList.remove("active")); renderMatrix(); };
+      document.getElementById("showAll").onclick = (e) => { e.preventDefault(); state.shows = new Set(["article", "revenue"]); document.querySelectorAll("#showChips .chip").forEach((c) => c.classList.add("active")); renderMatrix(); };
+      document.getElementById("showNone").onclick = (e) => { e.preventDefault(); state.shows.clear(); document.querySelectorAll("#showChips .chip").forEach((c) => c.classList.remove("active")); renderMatrix(); };
+      document.getElementById("classAll").onclick = (e) => { e.preventDefault(); rawRecords.forEach((r) => state.classes.add(r.cls)); buildFilterControls(); renderMatrix(); };
+      document.getElementById("classNone").onclick = (e) => { e.preventDefault(); state.classes.clear(); buildFilterControls(); renderMatrix(); };
+
+      document.getElementById("divisionSelect").onchange = (e) => { state.division = e.target.value; state.subDivision = "ALL"; buildFilterControls(); renderMatrix(); };
+      document.getElementById("subDivisionSelect").onchange = (e) => { state.subDivision = e.target.value; renderMatrix(); };
+      document.getElementById("statusPill").onclick = loadSheet;
+      document.getElementById("dataCheckBtn").onclick = () => alert(`Records: ${rawRecords.length}\nFiltered: ${filteredRecords().length}\nDivisions: ${new Set(rawRecords.map(r => r.division)).size}`);
+
+      const exportExcel = () => {
+        if (!window.XLSX) return;
+        const wb = XLSX.utils.table_to_book(document.getElementById("matrixTable"), { sheet: "Sub-Division Analysis" });
+        XLSX.writeFile(wb, "RO-Indore-Sub-Division-Analysis.xlsx");
+      };
+      document.getElementById("exportExcelBtn").onclick = exportExcel;
+      document.getElementById("completeExcelBtn").onclick = exportExcel;
+
+      document.getElementById("exportJpgBtn").onclick = async () => {
+        if (!window.html2canvas) return;
+        const canvas = await html2canvas(document.getElementById("exportReportCard"), { scale: 2, backgroundColor: "#ffffff" });
+        const a = document.createElement("a");
+        a.download = "RO-Indore-Sub-Division-Analysis.jpg";
+        a.href = canvas.toDataURL("image/jpeg", 0.95);
+        a.click();
+      };
+
+      document.getElementById("exportPdfBtn").onclick = async () => {
+        if (!window.html2canvas || !window.jspdf) return;
+        const canvas = await html2canvas(document.getElementById("exportReportCard"), { scale: 2, backgroundColor: "#ffffff" });
+        const img = canvas.toDataURL("image/jpeg", 0.95);
+        const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
+        const m = 6, maxW = pdf.internal.pageSize.getWidth() - m * 2, maxH = pdf.internal.pageSize.getHeight() - m * 2;
+        const r = Math.min(maxW / canvas.width, maxH / canvas.height);
+        pdf.addImage(img, "JPEG", m + (maxW - canvas.width * r) / 2, m, canvas.width * r, canvas.height * r, undefined, "FAST");
+        pdf.save("RO-Indore-Sub-Division-Analysis.pdf");
+      };
+
+      document.getElementById("fallbackFile").onchange = async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        if (f.name.toLowerCase().endsWith(".csv")) {
+          rawRecords = mapRows(parseCSV(await f.text()));
+        } else if (window.XLSX) {
+          const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+          rawRecords = mapRows(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 }));
+        }
+        buildFilterControls();
+        renderMatrix();
+      };
+
+      loadSheet();
+    })();
+  </script>
+</body>
+</html>
