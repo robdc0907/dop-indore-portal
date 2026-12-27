@@ -69,6 +69,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      min-height: 54px;
     }
     .sec-btn {
       border: 1px solid var(--border);
@@ -92,6 +93,7 @@
       border-radius: 16px;
       padding: 18px;
       margin-top: 16px;
+      min-height: 120px;
     }
     .toolbar {
       display: flex;
@@ -198,143 +200,4 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
         <a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/edit?gid=1304236426#gid=1304236426" target="_blank" rel="noopener">Open Sheet</a>
-        <a class="btn ghost" href="./index.html">← Portal Home</a>
-      </div>
-    </header>
-
-    <nav class="section-nav no-print" id="sectionNav"></nav>
-    <main class="card" id="sectionContainer"></main>
-  </div>
-
-  <script>
-    const SHEET_CSV_URL =
-      "https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/export?format=csv&gid=1304236426";
-
-    const DIVISION_NAME_MAP = {
-      "23530016": "Indore Division",
-      "23530017": "Indore Moffusil Division",
-      "23530018": "Dewas Division",
-      "23530019": "Dhar Division",
-      "23530020": "Khandwa Division",
-      "23530021": "Khargone Division",
-      "23530022": "Mandsaur Division",
-      "23530023": "Ratlam Division",
-      "23530024": "Ujjain Division"
-    };
-
-    const SECTIONS = [
-      { id: "sec-1", title: "1. Product Wise Analysis Report", isActiveReport: true },
-      { id: "sec-2", title: "2. Division Performance Summary", isActiveReport: false },
-      { id: "sec-3", title: "3. Revenue & Postage Trend", isActiveReport: false },
-      { id: "sec-4", title: "4. Booking vs Delivery Audit", isActiveReport: false },
-      { id: "sec-5", title: "5. Exception & Nil Booking", isActiveReport: false }
-    ];
-
-    let activeSectionId = "sec-1";
-    let rawRows = [];
-    let reportDateLabel = "From Sheet";
-    let statusMessage = "Syncing Google Sheet...";
-    let statusIsWarn = true;
-    let collapsedDivs = new Set();
-
-    function resolveDivisionName(rawValue, headers, rowArr) {
-      const nameIdx = headers.findIndex((h) => h.includes("divisionname") || h.includes("divname"));
-      if (nameIdx >= 0 && rowArr[nameIdx] && !/^\d+$/.test(String(rowArr[nameIdx]).trim())) {
-        return String(rowArr[nameIdx]).trim();
-      }
-      const cleaned = String(rawValue || "").trim();
-      if (!cleaned) return "";
-      return DIVISION_NAME_MAP[cleaned] || cleaned;
-    }
-
-    function parseCSV(text) {
-      const rows = [];
-      let row = [], cur = "", inQuotes = false;
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i], next = text[i + 1];
-        if (ch === '"') {
-          if (inQuotes && next === '"') { cur += '"'; i++; }
-          else inQuotes = !inQuotes;
-        } else if (ch === "," && !inQuotes) {
-          row.push(cur.trim()); cur = "";
-        } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
-          if (ch === "\r" && next === "\n") i++;
-          if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
-          row = []; cur = "";
-        } else {
-          cur += ch;
-        }
-      }
-      if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
-      return rows;
-    }
-
-    const toNum = (v) => Number(String(v ?? "0").replace(/[,₹\s]/g, "")) || 0;
-
-    function detectDateFromMatrix(matrix) {
-      const dateRegex = /\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})\b/;
-      for (let r = 0; r < Math.min(8, matrix.length); r++) {
-        for (let c = 0; c < matrix[r].length; c++) {
-          const cell = String(matrix[r][c] || "").trim();
-          const m = cell.match(dateRegex);
-          if (m) return m[1];
-        }
-      }
-      return new Date().toLocaleDateString("en-IN");
-    }
-
-    function mapSheet(csvText) {
-      const matrix = parseCSV(csvText).filter((r) => r.some((c) => String(c).trim() !== ""));
-      if (matrix.length < 2) return [];
-      reportDateLabel = detectDateFromMatrix(matrix);
-
-      let hIdx = 0;
-      for (let i = 0; i < Math.min(6, matrix.length); i++) {
-        const j = matrix[i].join(" ").toLowerCase();
-        if (j.includes("division") || j.includes("product") || j.includes("article") || j.includes("postage")) {
-          hIdx = i; break;
-        }
-      }
-      const headers = matrix[hIdx].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
-      const find = (pred, fb) => {
-        const i = headers.findIndex(pred);
-        return i >= 0 ? i : fb;
-      };
-      const divI = find((h) => h.includes("division"), 0);
-      const prodI = find((h) => h.includes("product") || h.includes("service"), 1);
-      const artI = find((h) => h.includes("article") || h.includes("count"), 2);
-      const postI = find((h) => h.includes("postage") || h.includes("amount"), 3);
-      const dateI = headers.findIndex((h) => h.includes("date"));
-
-      return matrix.slice(hIdx + 1).map((r) => {
-        const rawDiv = (r[divI] || "").trim();
-        const product = (r[prodI] || "").trim();
-        if (!rawDiv || rawDiv.toUpperCase() === "TOTAL" || rawDiv.toUpperCase().includes("GRAND")) return null;
-        const division = resolveDivisionName(rawDiv, headers, r);
-        if (dateI >= 0 && r[dateI]) reportDateLabel = String(r[dateI]).trim();
-        return {
-          division,
-          product: product || "Unspecified",
-          articles: Math.round(toNum(r[artI])),
-          postage: Math.round(toNum(r[postI]))
-        };
-      }).filter(Boolean);
-    }
-
-    function buildPivotMap() {
-      const divFilter = document.getElementById("divFilter")?.value || "ALL";
-      const map = new Map();
-      rawRows
-        .filter((r) => divFilter === "ALL" || r.division === divFilter)
-        .forEach((r) => {
-          if (!map.has(r.division)) map.set(r.division, new Map());
-          const pMap = map.get(r.division);
-          const cur = pMap.get(r.product) || { articles: 0, postage: 0 };
-          cur.articles += r.articles;
-          cur.postage += r.postage;
-          pMap.set(r.product, cur);
-        });
-      return map;
-    }
-
-    function export
+        <a class="btn ghost" href="./index.html">
