@@ -188,6 +188,16 @@
       align-items: center;
       justify-content: space-between;
     }
+    .diag-text {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #334155;
+      background: #e2e8f0;
+      padding: 6px 10px;
+      border-radius: 6px;
+      word-break: break-all;
+    }
     .placeholder-section {
       border: 1px dashed #94a3b8;
       background: #f8fafc;
@@ -230,6 +240,7 @@
             <option value="ALL">All Divisions</option>
           </select>
           <button type="button" class="btn primary" id="refreshBtn">Refresh Sheet</button>
+          <button type="button" class="btn" id="demoBtn">Load Demo Data</button>
           <button type="button" class="btn green" id="exportExcelBtn">Download Excel</button>
           <button type="button" class="btn dark" id="exportPdfBtn">Download PDF (1 Page)</button>
           <button type="button" class="btn orange" id="exportJpgBtn">Download JPG</button>
@@ -256,8 +267,9 @@
       </div>
 
       <div class="fallback-box no-print">
-        <span><strong>Sheet Sync Tip:</strong> Google Sheet me <em>File &rarr; Share &rarr; Publish to web &rarr; CSV</em> on rakhein, ya fallback ke liye CSV/Excel file upload karein:</span>
+        <span><strong>Upload CSV/Excel:</strong> Sheet block ho to yahan se file upload karein:</span>
         <input type="file" id="localFileInput" accept=".csv,.xlsx,.xls" />
+        <div class="diag-text" id="diagBox">Diagnostics: waiting for sync...</div>
       </div>
     </main>
 
@@ -269,20 +281,21 @@
     </section>
   </div>
 
-  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
     (function () {
       const SHEET_ID = "1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo";
       const SHEET_GID = "1304236426";
-      // Optional: paste a "Publish to web -> CSV" (2PACX) URL here if available
-      const PUBLISHED_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1VEZne_IV_KBN1QrDnbim3sB_kSKGyfe6uhrAZIEzR9TRpFg-3HtAXrzsjemHSPbj51BP5-KTD9wS/pub?gid=1304236426&single=true&output=csv";
+      const PUBLISHED_CSV_URL =
+        "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1VEZne_IV_KBN1QrDnbim3sB_kSKGyfe6uhrAZIEzR9TRpFg-3HtAXrzsjemHSPbj51BP5-KTD9wS/pub?gid=1304236426&single=true&output=csv";
+
       const CANDIDATE_URLS = [
         PUBLISHED_CSV_URL,
         `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}`,
         `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`
-      ].filter(Boolean);
+      ];
 
       const DIVISION_NAME_MAP = {
         "23530016": "Indore Division",
@@ -296,6 +309,15 @@
         "23530024": "Ujjain Division"
       };
 
+      const DEMO_ROWS = [
+        { date: "26-12-2026", division: "Dewas Division", product: "Inland Speed Post Document", articles: 685, postage: 31924 },
+        { date: "26-12-2026", division: "Dewas Division", product: "Speed Post Parcel Domestic", articles: 34, postage: 6162 },
+        { date: "26-12-2026", division: "Indore Division", product: "Inland Speed Post Document", articles: 4251, postage: 169821 },
+        { date: "26-12-2026", division: "Indore Division", product: "Speed Post Parcel Domestic", articles: 2535, postage: 158535 },
+        { date: "26-12-2026", division: "Ujjain Division", product: "Inland Speed Post Document", articles: 983, postage: 40899 },
+        { date: "26-12-2026", division: "Ujjain Division", product: "Speed Post Parcel Domestic", articles: 221, postage: 20267 }
+      ];
+
       const SECTION_TITLES = {
         "sec-1": "1. Product Wise Analysis Report",
         "sec-2": "2. Division Performance Summary",
@@ -307,6 +329,11 @@
       let rawRows = [];
       let reportDateLabel = "From Sheet";
       let collapsedDivs = new Set();
+
+      function setDiag(msg) {
+        const el = document.getElementById("diagBox");
+        if (el) el.textContent = "Diagnostics: " + msg;
+      }
 
       function esc(v) {
         return String(v == null ? "" : v)
@@ -415,56 +442,4 @@
             if (!map.has(r.division)) map.set(r.division, new Map());
             const pMap = map.get(r.division);
             const cur = pMap.get(r.product) || { articles: 0, postage: 0 };
-            cur.articles += r.articles;
-            cur.postage += r.postage;
-            pMap.set(r.product, cur);
-          });
-        return map;
-      }
-
-      function updateFilterOptions() {
-        const sel = document.getElementById("divFilter");
-        const prev = sel.value || "ALL";
-        const divs = Array.from(new Set(rawRows.map(function (r) { return r.division; }))).sort();
-        sel.innerHTML = '<option value="ALL">All Divisions</option>' +
-          divs.map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + "</option>"; }).join("");
-        if (divs.indexOf(prev) >= 0) sel.value = prev;
-      }
-
-      function renderPivot(emptyMsg) {
-        document.getElementById("pivotTitle").textContent =
-          'Product Wise Analysis Report For Date "' + reportDateLabel + '"';
-        const map = buildPivotMap();
-        const divKeys = Array.from(map.keys()).sort();
-        const body = document.getElementById("pivotBody");
-
-        if (!divKeys.length) {
-          body.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:20px;">' +
-            esc(emptyMsg || "Sheet data load nahi hua — Publish to web (CSV) check karein ya file upload karein.") +
-            "</td></tr>";
-          return;
-        }
-
-        let grandArt = 0, grandPost = 0, html = "";
-        divKeys.forEach(function (div) {
-          const pMap = map.get(div);
-          let subArt = 0, subPost = 0;
-          pMap.forEach(function (v) { subArt += v.articles; subPost += v.postage; });
-          grandArt += subArt;
-          grandPost += subPost;
-          const isCollapsed = collapsedDivs.has(div);
-
-          html += '<tr class="div-row">' +
-            '<td><button type="button" class="toggle-btn" data-div="' + esc(div) + '">' + (isCollapsed ? "+" : "−") + "</button>" + esc(div) + "</td>" +
-            '<td class="num">' + subArt + "</td>" +
-            '<td class="num">' + subPost + "</td></tr>";
-
-          if (!isCollapsed) {
-            Array.from(pMap.keys()).sort().forEach(function (prod) {
-              const v = pMap.get(prod);
-              html += '<tr><td class="prod-cell">' + esc(prod) + '</td><td class="num">' + v.articles + '</td><td class="num">' + v.postage + "</td></tr>";
-            });
-          }
-        });
-
-        html += '<tr class="grand-row"><td>Grand
+            cur.articles
