@@ -4,9 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RO Indore • Analytics &amp; Daily Reports</title>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -14,7 +11,6 @@
       --text: #0f172a;
       --muted: #64748b;
       --border: #cbd5e1;
-      --accent: #dc2626;
     }
     * { box-sizing: border-box; }
     body {
@@ -58,7 +54,12 @@
     .btn.green { background: #15803d; color: #fff; border-color: #15803d; }
     .btn.orange { background: #ea580c; color: #fff; border-color: #ea580c; }
     .btn.dark { background: #0f172a; color: #fff; border-color: #0f172a; }
-    .btn.ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.45); }
+    .btn.ghost {
+      background: rgba(15, 23, 42, 0.28);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+      white-space: nowrap;
+    }
 
     .section-nav {
       background: var(--card);
@@ -69,7 +70,6 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      min-height: 54px;
     }
     .sec-btn {
       border: 1px solid var(--border);
@@ -93,7 +93,6 @@
       border-radius: 16px;
       padding: 18px;
       margin-top: 16px;
-      min-height: 120px;
     }
     .toolbar {
       display: flex;
@@ -147,11 +146,7 @@
       text-align: center;
     }
     table.pivot thead th:first-child { text-align: left; }
-    tr.div-row td {
-      background: #f8fafc;
-      font-weight: 700;
-      color: #0f172a;
-    }
+    tr.div-row td { background: #f8fafc; font-weight: 700; color: #0f172a; }
     .toggle-btn {
       border: 1px solid #64748b;
       background: #fff;
@@ -187,6 +182,7 @@
     }
     .placeholder-section h2 { margin: 0 0 8px; }
     .placeholder-section p { margin: 0; color: var(--muted); font-size: 14px; }
+    .hidden { display: none !important; }
     @media print { .no-print { display: none !important; } }
   </style>
 </head>
@@ -200,4 +196,286 @@
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
         <a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/edit?gid=1304236426#gid=1304236426" target="_blank" rel="noopener">Open Sheet</a>
-        <a class="btn ghost" href="./index.html">
+        <a class="btn ghost" href="./index.html">&larr; Portal Home</a>
+      </div>
+    </header>
+
+    <nav class="section-nav no-print" id="sectionNav">
+      <button type="button" class="sec-btn active" data-sec="sec-1">1. Product Wise Analysis Report</button>
+      <button type="button" class="sec-btn" data-sec="sec-2">2. Division Performance Summary</button>
+      <button type="button" class="sec-btn" data-sec="sec-3">3. Revenue &amp; Postage Trend</button>
+      <button type="button" class="sec-btn" data-sec="sec-4">4. Booking vs Delivery Audit</button>
+      <button type="button" class="sec-btn" data-sec="sec-5">5. Exception &amp; Nil Booking</button>
+    </nav>
+
+    <main class="card" id="section1Panel">
+      <div class="toolbar no-print">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <select id="divFilter" class="btn">
+            <option value="ALL">All Divisions</option>
+          </select>
+          <button type="button" class="btn primary" id="refreshBtn">Refresh Sheet</button>
+          <button type="button" class="btn green" id="exportExcelBtn">Download Excel</button>
+          <button type="button" class="btn dark" id="exportPdfBtn">Download PDF (1 Page)</button>
+          <button type="button" class="btn orange" id="exportJpgBtn">Download JPG</button>
+        </div>
+        <span id="statusBadge" class="badge warn">Syncing Google Sheet...</span>
+      </div>
+
+      <div id="exportArea">
+        <div class="pivot-title" id="pivotTitle">Product Wise Analysis Report For Date "From Sheet"</div>
+        <div class="table-wrap">
+          <table class="pivot">
+            <thead>
+              <tr>
+                <th>Row Labels</th>
+                <th class="num">Sum of article-count</th>
+                <th class="num">Sum of postage</th>
+              </tr>
+            </thead>
+            <tbody id="pivotBody">
+              <tr><td colspan="3" style="text-align:center;padding:20px;">Loading report data...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+
+    <section class="card hidden" id="placeholderPanel">
+      <div class="placeholder-section">
+        <h2 id="placeholderTitle">Section</h2>
+        <p>Is section ka layout/link baad me attach kiya jayega. Filhal <strong>1. Product Wise Analysis Report</strong> live hai.</p>
+      </div>
+    </section>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script>
+    (function () {
+      const SHEET_CSV_URL =
+        "https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/export?format=csv&gid=1304236426";
+
+      const DIVISION_NAME_MAP = {
+        "23530016": "Indore Division",
+        "23530017": "Indore Moffusil Division",
+        "23530018": "Dewas Division",
+        "23530019": "Dhar Division",
+        "23530020": "Khandwa Division",
+        "23530021": "Khargone Division",
+        "23530022": "Mandsaur Division",
+        "23530023": "Ratlam Division",
+        "23530024": "Ujjain Division"
+      };
+
+      const SECTION_TITLES = {
+        "sec-1": "1. Product Wise Analysis Report",
+        "sec-2": "2. Division Performance Summary",
+        "sec-3": "3. Revenue & Postage Trend",
+        "sec-4": "4. Booking vs Delivery Audit",
+        "sec-5": "5. Exception & Nil Booking"
+      };
+
+      let rawRows = [];
+      let reportDateLabel = "From Sheet";
+      let collapsedDivs = new Set();
+
+      function esc(v) {
+        return String(v == null ? "" : v)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function toNum(v) {
+        const n = Number(String(v == null ? "0" : v).replace(/[,₹\s]/g, ""));
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function resolveDivisionName(rawValue, headers, rowArr) {
+        const nameIdx = headers.findIndex(function (h) {
+          return h.indexOf("divisionname") >= 0 || h.indexOf("divname") >= 0;
+        });
+        if (nameIdx >= 0 && rowArr[nameIdx] && !/^\d+$/.test(String(rowArr[nameIdx]).trim())) {
+          return String(rowArr[nameIdx]).trim();
+        }
+        const cleaned = String(rawValue || "").trim();
+        return DIVISION_NAME_MAP[cleaned] || cleaned;
+      }
+
+      function parseCSV(text) {
+        const rows = [];
+        let row = [], cur = "", inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i], next = text[i + 1];
+          if (ch === '"') {
+            if (inQuotes && next === '"') { cur += '"'; i++; }
+            else inQuotes = !inQuotes;
+          } else if (ch === "," && !inQuotes) {
+            row.push(cur.trim()); cur = "";
+          } else if ((ch === "\n" || ch === "\r") && !inQuotes) {
+            if (ch === "\r" && next === "\n") i++;
+            if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
+            row = []; cur = "";
+          } else {
+            cur += ch;
+          }
+        }
+        if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
+        return rows;
+      }
+
+      function detectDate(matrix) {
+        const re = /\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})\b/;
+        for (let r = 0; r < Math.min(8, matrix.length); r++) {
+          for (let c = 0; c < matrix[r].length; c++) {
+            const m = String(matrix[r][c] || "").match(re);
+            if (m) return m[1];
+          }
+        }
+        return new Date().toLocaleDateString("en-IN");
+      }
+
+      function mapSheet(csvText) {
+        const matrix = parseCSV(csvText).filter(function (r) {
+          return r.some(function (c) { return String(c).trim() !== ""; });
+        });
+        if (matrix.length < 2) return [];
+        reportDateLabel = detectDate(matrix);
+
+        let hIdx = 0;
+        for (let i = 0; i < Math.min(6, matrix.length); i++) {
+          const j = matrix[i].join(" ").toLowerCase();
+          if (j.indexOf("division") >= 0 || j.indexOf("product") >= 0 || j.indexOf("article") >= 0 || j.indexOf("postage") >= 0) {
+            hIdx = i;
+            break;
+          }
+        }
+        const headers = matrix[hIdx].map(function (h) { return h.toLowerCase().replace(/[^a-z0-9]/g, ""); });
+        const find = function (fn, fb) {
+          const idx = headers.findIndex(fn);
+          return idx >= 0 ? idx : fb;
+        };
+        const divI = find(function (h) { return h.indexOf("division") >= 0; }, 0);
+        const prodI = find(function (h) { return h.indexOf("product") >= 0 || h.indexOf("service") >= 0; }, 1);
+        const artI = find(function (h) { return h.indexOf("article") >= 0 || h.indexOf("count") >= 0; }, 2);
+        const postI = find(function (h) { return h.indexOf("postage") >= 0 || h.indexOf("amount") >= 0; }, 3);
+        const dateI = headers.findIndex(function (h) { return h.indexOf("date") >= 0; });
+
+        return matrix.slice(hIdx + 1).map(function (r) {
+          const rawDiv = String(r[divI] || "").trim();
+          const prod = String(r[prodI] || "").trim();
+          if (!rawDiv || rawDiv.toUpperCase() === "TOTAL" || rawDiv.toUpperCase().indexOf("GRAND") >= 0) return null;
+          if (dateI >= 0 && r[dateI]) reportDateLabel = String(r[dateI]).trim();
+          return {
+            division: resolveDivisionName(rawDiv, headers, r),
+            product: prod || "Unspecified",
+            articles: Math.round(toNum(r[artI])),
+            postage: Math.round(toNum(r[postI]))
+          };
+        }).filter(Boolean);
+      }
+
+      function buildPivotMap() {
+        const selected = document.getElementById("divFilter").value || "ALL";
+        const map = new Map();
+        rawRows
+          .filter(function (r) { return selected === "ALL" || r.division === selected; })
+          .forEach(function (r) {
+            if (!map.has(r.division)) map.set(r.division, new Map());
+            const pMap = map.get(r.division);
+            const cur = pMap.get(r.product) || { articles: 0, postage: 0 };
+            cur.articles += r.articles;
+            cur.postage += r.postage;
+            pMap.set(r.product, cur);
+          });
+        return map;
+      }
+
+      function updateFilterOptions() {
+        const sel = document.getElementById("divFilter");
+        const prev = sel.value || "ALL";
+        const divs = Array.from(new Set(rawRows.map(function (r) { return r.division; }))).sort();
+        sel.innerHTML = '<option value="ALL">All Divisions</option>' +
+          divs.map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + "</option>"; }).join("");
+        if (divs.indexOf(prev) >= 0) sel.value = prev;
+      }
+
+      function renderPivot() {
+        document.getElementById("pivotTitle").textContent =
+          'Product Wise Analysis Report For Date "' + reportDateLabel + '"';
+        const map = buildPivotMap();
+        const divKeys = Array.from(map.keys()).sort();
+        const body = document.getElementById("pivotBody");
+
+        if (!divKeys.length) {
+          body.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:20px;">Sheet data load nahi hua — Publish to web (CSV) check karein.</td></tr>';
+          return;
+        }
+
+        let grandArt = 0, grandPost = 0, html = "";
+        divKeys.forEach(function (div) {
+          const pMap = map.get(div);
+          let subArt = 0, subPost = 0;
+          pMap.forEach(function (v) { subArt += v.articles; subPost += v.postage; });
+          grandArt += subArt;
+          grandPost += subPost;
+          const isCollapsed = collapsedDivs.has(div);
+
+          html += '<tr class="div-row">' +
+            '<td><button type="button" class="toggle-btn" data-div="' + esc(div) + '">' + (isCollapsed ? "+" : "−") + "</button>" + esc(div) + "</td>" +
+            '<td class="num">' + subArt + "</td>" +
+            '<td class="num">' + subPost + "</td></tr>";
+
+          if (!isCollapsed) {
+            Array.from(pMap.keys()).sort().forEach(function (prod) {
+              const v = pMap.get(prod);
+              html += '<tr><td class="prod-cell">' + esc(prod) + '</td><td class="num">' + v.articles + '</td><td class="num">' + v.postage + "</td></tr>";
+            });
+          }
+        });
+
+        html += '<tr class="grand-row"><td>Grand Total</td><td>' + grandArt + "</td><td>" + grandPost + "</td></tr>";
+        body.innerHTML = html;
+
+        body.querySelectorAll(".toggle-btn").forEach(function (btn) {
+          btn.onclick = function () {
+            const d = btn.getAttribute("data-div");
+            if (collapsedDivs.has(d)) collapsedDivs.delete(d);
+            else collapsedDivs.add(d);
+            renderPivot();
+          };
+        });
+      }
+
+      async function loadSheet() {
+        const badge = document.getElementById("statusBadge");
+        badge.className = "badge warn";
+        badge.textContent = "Syncing Google Sheet...";
+        try {
+          const res = await fetch(SHEET_CSV_URL + "&t=" + Date.now(), { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const text = await res.text();
+          rawRows = mapSheet(text);
+          updateFilterOptions();
+          renderPivot();
+          if (rawRows.length) {
+            badge.className = "badge";
+            badge.textContent = "Live • " + rawRows.length + " rows";
+          } else {
+            badge.className = "badge warn";
+            badge.textContent = "Sheet empty / CSV format mismatch";
+          }
+        } catch (err) {
+          rawRows = [];
+          renderPivot();
+          badge.className = "badge warn";
+          badge.textContent = "Sheet not public / Publish to web (CSV) required";
+        }
+      }
+
+      function safeFileDate() {
+        return reportDateLabel.replace(/[^a-
