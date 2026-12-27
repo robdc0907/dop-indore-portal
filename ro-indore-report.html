@@ -269,7 +269,7 @@
       <div class="fallback-box no-print">
         <span><strong>Upload CSV/Excel:</strong> Sheet block ho to yahan se file upload karein:</span>
         <input type="file" id="localFileInput" accept=".csv,.xlsx,.xls" />
-        <div class="diag-text" id="diagBox">Diagnostics: waiting for sync...</div>
+        <div class="diag-text" id="diagBox">Diagnostics: initializing...</div>
       </div>
     </main>
 
@@ -293,8 +293,8 @@
 
       const CANDIDATE_URLS = [
         PUBLISHED_CSV_URL,
-        `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&gid=${SHEET_GID}`,
-        `https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${SHEET_GID}`
+        "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/gviz/tq?tqx=out:csv&gid=" + SHEET_GID,
+        "https://docs.google.com/spreadsheets/d/" + SHEET_ID + "/export?format=csv&gid=" + SHEET_GID
       ];
 
       const DIVISION_NAME_MAP = {
@@ -442,4 +442,36 @@
             if (!map.has(r.division)) map.set(r.division, new Map());
             const pMap = map.get(r.division);
             const cur = pMap.get(r.product) || { articles: 0, postage: 0 };
-            cur.articles
+            cur.articles += r.articles;
+            cur.postage += r.postage;
+            pMap.set(r.product, cur);
+          });
+        return map;
+      }
+
+      function updateFilterOptions() {
+        const sel = document.getElementById("divFilter");
+        const prev = sel.value || "ALL";
+        const divs = Array.from(new Set(rawRows.map(function (r) { return r.division; }))).sort();
+        sel.innerHTML = '<option value="ALL">All Divisions</option>' +
+          divs.map(function (d) { return '<option value="' + esc(d) + '">' + esc(d) + "</option>"; }).join("");
+        if (divs.indexOf(prev) >= 0) sel.value = prev;
+      }
+
+      function renderPivot(emptyMsg) {
+        document.getElementById("pivotTitle").textContent =
+          'Product Wise Analysis Report For Date "' + reportDateLabel + '"';
+        const map = buildPivotMap();
+        const divKeys = Array.from(map.keys()).sort();
+        const body = document.getElementById("pivotBody");
+
+        if (!divKeys.length) {
+          body.innerHTML = '<tr><td colspan="3" style="text-align:center;padding:20px;">' +
+            esc(emptyMsg || "Sheet data load nahi hua — Publish to web (CSV) check karein, CSV/Excel upload karein, ya Demo Data load karein.") +
+            "</td></tr>";
+          return;
+        }
+
+        let grandArt = 0, grandPost = 0, html = "";
+        divKeys.forEach(function (div) {
+          const
