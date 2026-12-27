@@ -210,7 +210,6 @@
     const SHEET_CSV_URL =
       "https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/export?format=csv&gid=1304236426";
 
-    // Map numeric/code Division IDs to official Indore Region Division Names
     const DIVISION_NAME_MAP = {
       "23530016": "Indore Division",
       "23530017": "Indore Moffusil Division",
@@ -234,18 +233,18 @@
     let activeSectionId = "sec-1";
     let rawRows = [];
     let reportDateLabel = "From Sheet";
+    let statusMessage = "Syncing Google Sheet...";
+    let statusIsWarn = true;
     let collapsedDivs = new Set();
 
-    function resolveDivisionName(rawValue, rowObj, headers, rowArr) {
-      // If a dedicated division name column exists and is not purely numeric ID, prefer it
+    function resolveDivisionName(rawValue, headers, rowArr) {
       const nameIdx = headers.findIndex((h) => h.includes("divisionname") || h.includes("divname"));
       if (nameIdx >= 0 && rowArr[nameIdx] && !/^\d+$/.test(String(rowArr[nameIdx]).trim())) {
         return String(rowArr[nameIdx]).trim();
       }
       const cleaned = String(rawValue || "").trim();
       if (!cleaned) return "";
-      if (DIVISION_NAME_MAP[cleaned]) return DIVISION_NAME_MAP[cleaned];
-      return cleaned;
+      return DIVISION_NAME_MAP[cleaned] || cleaned;
     }
 
     function parseCSV(text) {
@@ -311,7 +310,7 @@
         const rawDiv = (r[divI] || "").trim();
         const product = (r[prodI] || "").trim();
         if (!rawDiv || rawDiv.toUpperCase() === "TOTAL" || rawDiv.toUpperCase().includes("GRAND")) return null;
-        const division = resolveDivisionName(rawDiv, r, headers, r);
+        const division = resolveDivisionName(rawDiv, headers, r);
         if (dateI >= 0 && r[dateI]) reportDateLabel = String(r[dateI]).trim();
         return {
           division,
@@ -334,3 +333,8 @@
           cur.articles += r.articles;
           cur.postage += r.postage;
           pMap.set(r.product, cur);
+        });
+      return map;
+    }
+
+    function export
