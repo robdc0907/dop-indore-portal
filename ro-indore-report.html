@@ -112,7 +112,6 @@
     }
     .badge.warn { background: #fef3c7; color: #92400e; }
 
-    /* Pivot / Screenshot-style Report */
     #exportArea {
       background: #ffffff;
       border: 1px solid #94a3b8;
@@ -137,7 +136,7 @@
     }
     table.pivot th, table.pivot td {
       border: 1px solid #94a3b8;
-      padding: 7px 10px;
+      padding: 6px 10px;
     }
     table.pivot thead th {
       background: #bae6fd;
@@ -211,6 +210,19 @@
     const SHEET_CSV_URL =
       "https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/export?format=csv&gid=1304236426";
 
+    // Map numeric/code Division IDs to official Indore Region Division Names
+    const DIVISION_NAME_MAP = {
+      "23530016": "Indore Division",
+      "23530017": "Indore Moffusil Division",
+      "23530018": "Dewas Division",
+      "23530019": "Dhar Division",
+      "23530020": "Khandwa Division",
+      "23530021": "Khargone Division",
+      "23530022": "Mandsaur Division",
+      "23530023": "Ratlam Division",
+      "23530024": "Ujjain Division"
+    };
+
     const SECTIONS = [
       { id: "sec-1", title: "1. Product Wise Analysis Report", isActiveReport: true },
       { id: "sec-2", title: "2. Division Performance Summary", isActiveReport: false },
@@ -223,6 +235,18 @@
     let rawRows = [];
     let reportDateLabel = "From Sheet";
     let collapsedDivs = new Set();
+
+    function resolveDivisionName(rawValue, rowObj, headers, rowArr) {
+      // If a dedicated division name column exists and is not purely numeric ID, prefer it
+      const nameIdx = headers.findIndex((h) => h.includes("divisionname") || h.includes("divname"));
+      if (nameIdx >= 0 && rowArr[nameIdx] && !/^\d+$/.test(String(rowArr[nameIdx]).trim())) {
+        return String(rowArr[nameIdx]).trim();
+      }
+      const cleaned = String(rawValue || "").trim();
+      if (!cleaned) return "";
+      if (DIVISION_NAME_MAP[cleaned]) return DIVISION_NAME_MAP[cleaned];
+      return cleaned;
+    }
 
     function parseCSV(text) {
       const rows = [];
@@ -283,10 +307,11 @@
       const postI = find((h) => h.includes("postage") || h.includes("amount"), 3);
       const dateI = headers.findIndex((h) => h.includes("date"));
 
-      const rows = matrix.slice(hIdx + 1).map((r) => {
-        const division = (r[divI] || "").trim();
+      return matrix.slice(hIdx + 1).map((r) => {
+        const rawDiv = (r[divI] || "").trim();
         const product = (r[prodI] || "").trim();
-        if (!division || division.toUpperCase() === "TOTAL" || division.toUpperCase().includes("GRAND")) return null;
+        if (!rawDiv || rawDiv.toUpperCase() === "TOTAL" || rawDiv.toUpperCase().includes("GRAND")) return null;
+        const division = resolveDivisionName(rawDiv, r, headers, r);
         if (dateI >= 0 && r[dateI]) reportDateLabel = String(r[dateI]).trim();
         return {
           division,
@@ -295,8 +320,6 @@
           postage: Math.round(toNum(r[postI]))
         };
       }).filter(Boolean);
-
-      return rows;
     }
 
     function buildPivotMap() {
@@ -311,212 +334,3 @@
           cur.articles += r.articles;
           cur.postage += r.postage;
           pMap.set(r.product, cur);
-        });
-      return map;
-    }
-
-    function exportExcel() {
-      const map = buildPivotMap();
-      const aoa = [
-        [`Product Wise Analysis Report For Date "${reportDateLabel}"`],
-        ["Row Labels", "Sum of article-count", "Sum of postage"]
-      ];
-      let grandArt = 0, grandPost = 0;
-      [...map.keys()].sort().forEach((div) => {
-        const pMap = map.get(div);
-        let subArt = 0, subPost = 0;
-        const prodLines = [];
-        [...pMap.keys()].sort().forEach((prod) => {
-          const v = pMap.get(prod);
-          subArt += v.articles; subPost += v.postage;
-          prodLines.push([`  ${prod}`, v.articles, v.postage]);
-        });
-        grandArt += subArt; grandPost += subPost;
-        aoa.push([div, subArt, subPost], ...prodLines);
-      });
-      aoa.push(["Grand Total", grandArt, grandPost]);
-      const wb = XLSX.utils.book_new();
-      const ws = XLSX.utils.aoa_to_sheet(aoa);
-      XLSX.utils.book_append_sheet(wb, ws, "Product Wise Report");
-      XLSX.writeFile(wb, `Product-Wise-Analysis-${reportDateLabel.replace(/[^a-zA-Z0-9_-]/g, "_")}.xlsx`);
-    }
-
-    async function exportJPG() {
-      const area = document.getElementById("exportArea");
-      if (!area || !window.html2canvas) return;
-      const canvas = await html2canvas(area, { scale: 2, backgroundColor: "#ffffff" });
-      const link = document.createElement("a");
-      link.download = `Product-Wise-Analysis-${reportDateLabel.replace(/[^a-zA-Z0-9_-]/g, "_")}.jpg`;
-      link.href = canvas.toDataURL("image/jpeg", 0.95);
-      link.click();
-    }
-
-    async function exportPDF() {
-      const area = document.getElementById("exportArea");
-      if (!area || !window.html2canvas || !window.jspdf) return;
-      const canvas = await html2canvas(area, { scale: 2, backgroundColor: "#ffffff" });
-      const imgData = canvas.toDataURL("image/jpeg", 0.95);
-      const { jsPDF } = window.jspdf;
-      const pdf = new jsPDF("p", "mm", "a4");
-      const pageW = pdf.internal.pageSize.getWidth() - 16;
-      const pageH = pdf.internal.pageSize.getHeight() - 16;
-      const imgH = (canvas.height * pageW) / canvas.width;
-
-      let heightLeft = imgH;
-      let position = 8;
-      pdf.addImage(imgData, "JPEG", 8, position, pageW, imgH);
-      heightLeft -= pageH;
-      while (heightLeft > 0) {
-        position = heightLeft - imgH + 8;
-        pdf.addPage();
-        pdf.addImage(imgData, "JPEG", 8, position, pageW, imgH);
-        heightLeft -= pageH;
-      }
-      pdf.save(`Product-Wise-Analysis-${reportDateLabel.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`);
-    }
-
-    function renderSectionNav() {
-      const nav = document.getElementById("sectionNav");
-      nav.innerHTML = "";
-      SECTIONS.forEach((s) => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = `sec-btn ${s.id === activeSectionId ? "active" : ""}`;
-        b.textContent = s.title;
-        b.onclick = () => { activeSectionId = s.id; render(); };
-        nav.appendChild(b);
-      });
-    }
-
-    function renderSection1(container) {
-      const divs = [...new Set(rawRows.map((r) => r.division))].sort();
-      const prevFilter = document.getElementById("divFilter")?.value || "ALL";
-      const map = buildPivotMap();
-      const divKeys = [...map.keys()].sort();
-
-      let grandArt = 0, grandPost = 0;
-      let rowsHtml = "";
-
-      divKeys.forEach((div) => {
-        const pMap = map.get(div);
-        let subArt = 0, subPost = 0;
-        pMap.forEach((v) => { subArt += v.articles; subPost += v.postage; });
-        grandArt += subArt;
-        grandPost += subPost;
-        const isCollapsed = collapsedDivs.has(div);
-
-        rowsHtml += `
-          <tr class="div-row">
-            <td><button type="button" class="toggle-btn" data-div="${div}">${isCollapsed ? "+" : "−"}</button>${div}</td>
-            <td class="num">${subArt}</td>
-            <td class="num">${subPost}</td>
-          </tr>`;
-
-        if (!isCollapsed) {
-          [...pMap.keys()].sort().forEach((prod) => {
-            const v = pMap.get(prod);
-            rowsHtml += `
-              <tr>
-                <td class="prod-cell">${prod}</td>
-                <td class="num">${v.articles}</td>
-                <td class="num">${v.postage}</td>
-              </tr>`;
-          });
-        }
-      });
-
-      rowsHtml += `
-        <tr class="grand-row">
-          <td>Grand Total</td>
-          <td>${grandArt}</td>
-          <td>${grandPost}</td>
-        </tr>`;
-
-      container.innerHTML = `
-        <div class="toolbar no-print">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="divFilter" class="btn">
-              <option value="ALL">All Divisions</option>
-              ${divs.map((d) => `<option value="${d}" ${d === prevFilter ? "selected" : ""}>${d}</option>`).join("")}
-            </select>
-            <button type="button" class="btn primary" id="refreshBtn">Refresh Sheet</button>
-            <button type="button" class="btn green" id="exportExcelBtn">Download Excel</button>
-            <button type="button" class="btn dark" id="exportPdfBtn">Download PDF</button>
-            <button type="button" class="btn orange" id="exportJpgBtn">Download JPG</button>
-          </div>
-          <span id="statusBadge" class="badge">${rawRows.length ? `Live • ${rawRows.length} rows` : "Syncing..."}</span>
-        </div>
-
-        <div id="exportArea">
-          <div class="pivot-title">Product Wise Analysis Report For Date "${reportDateLabel}"</div>
-          <div class="table-wrap">
-            <table class="pivot">
-              <thead>
-                <tr>
-                  <th>Row Labels</th>
-                  <th class="num">Sum of article-count</th>
-                  <th class="num">Sum of postage</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${rowsHtml || `<tr><td colspan="3" style="text-align:center;padding:20px;">No data available</td></tr>`}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      `;
-
-      document.getElementById("divFilter").onchange = () => render();
-      document.getElementById("refreshBtn").onclick = loadSheet;
-      document.getElementById("exportExcelBtn").onclick = exportExcel;
-      document.getElementById("exportPdfBtn").onclick = exportPDF;
-      document.getElementById("exportJpgBtn").onclick = exportJPG;
-
-      document.querySelectorAll(".toggle-btn").forEach((btn) => {
-        btn.onclick = () => {
-          const d = btn.dataset.div;
-          if (collapsedDivs.has(d)) collapsedDivs.delete(d);
-          else collapsedDivs.add(d);
-          render();
-        };
-      });
-    }
-
-    function renderPlaceholderSection(container, sec) {
-      container.innerHTML = `
-        <div class="placeholder-section">
-          <h2>${sec.title}</h2>
-          <p>Is section ka layout/link baad me attach kiya jayega. Filhal <strong>1. Product Wise Analysis Report</strong> live hai.</p>
-        </div>
-      `;
-    }
-
-    function render() {
-      renderSectionNav();
-      const container = document.getElementById("sectionContainer");
-      const sec = SECTIONS.find((s) => s.id === activeSectionId) || SECTIONS[0];
-      if (sec.isActiveReport) renderSection1(container);
-      else renderPlaceholderSection(container, sec);
-    }
-
-    async function loadSheet() {
-      render();
-      const badge = document.getElementById("statusBadge");
-      if (badge) { badge.className = "badge warn"; badge.textContent = "Syncing Google Sheet..."; }
-      try {
-        const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("HTTP " + res.status);
-        const text = await res.text();
-        rawRows = mapSheet(text);
-        render();
-      } catch (e) {
-        render();
-        const b = document.getElementById("statusBadge");
-        if (b) { b.className = "badge warn"; b.textContent = "Sheet not public / Publish to web (CSV) required"; }
-      }
-    }
-
-    loadSheet();
-  </script>
-</body>
-</html>
