@@ -3,50 +3,189 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>RO Indore • Daily Report</title>
+  <title>RO Indore • Analytics &amp; Daily Reports</title>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f4f6f9; --card: #ffffff; --text: #0f172a; --muted: #64748b;
-      --border: #e2e8f0; --accent: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --accent: #dc2626;
     }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
-    .container { max-width: 1320px; margin: 20px auto; padding: 0 16px 36px; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container { max-width: 1280px; margin: 20px auto; padding: 0 16px 40px; }
+
     .hero {
       background: linear-gradient(110deg, #7f1d1d 0%, #dc2626 48%, #ea580c 100%);
-      color: #fff; border-radius: 16px; padding: 22px 26px;
-      display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px 26px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 14px 28px -14px rgba(153, 27, 27, 0.45);
     }
     .hero h1 { margin: 4px 0; font-size: 26px; }
     .hero p { margin: 0; opacity: 0.92; font-size: 13px; }
+
     .btn {
-      border: 1px solid var(--border); background: #fff; color: var(--text);
-      padding: 8px 13px; border-radius: 8px; font-size: 13px; font-weight: 600;
-      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .btn.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
     .btn.green { background: #15803d; color: #fff; border-color: #15803d; }
+    .btn.orange { background: #ea580c; color: #fff; border-color: #ea580c; }
+    .btn.dark { background: #0f172a; color: #fff; border-color: #0f172a; }
     .btn.ghost { background: rgba(255,255,255,0.14); color: #fff; border-color: rgba(255,255,255,0.45); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-top: 16px; }
-    .kpis { display: grid; grid-template-columns: repeat(4, minmax(180px, 1fr)); gap: 12px; margin-top: 14px; }
-    .kpi { color: #fff; border-radius: 12px; padding: 16px 18px; }
-    .kpi.red { background: #b91c1c; } .kpi.green { background: #15803d; }
-    .kpi.blue { background: #1d4ed8; } .kpi.orange { background: #ea580c; }
-    .kpi .label { font-size: 11px; text-transform: uppercase; opacity: 0.9; font-weight: 700; }
-    .kpi .val { font-size: 24px; font-weight: 800; margin: 4px 0; }
-    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .badge { display: inline-block; padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #dcfce7; color: #166534; }
+
+    .section-nav {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sec-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sec-btn.active {
+      background: linear-gradient(90deg, #b91c1c, #ea580c);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-top: 16px;
+    }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #166534;
+    }
     .badge.warn { background: #fef3c7; color: #92400e; }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
-    th { background: #0f172a; color: #fff; font-size: 12px; }
-    td.num, th.num { text-align: right; }
-    tr.subtotal-row td { background: #eff6ff; color: #1e3a8a; font-weight: 700; border-top: 2px solid #93c5fd; }
-    tr.grandtotal-row td { background: #0f172a; color: #facc15; font-weight: 800; font-size: 14px; }
-    .note { font-size: 12px; color: var(--muted); margin-top: 8px; }
-    @media (max-width: 900px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+
+    /* Pivot / Screenshot-style Report */
+    #exportArea {
+      background: #ffffff;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .pivot-title {
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 18px;
+      font-weight: 800;
+      text-align: center;
+      padding: 10px 8px;
+      border: 1px solid #94a3b8;
+      border-bottom: none;
+    }
+    .table-wrap { overflow-x: auto; }
+    table.pivot {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    table.pivot th, table.pivot td {
+      border: 1px solid #94a3b8;
+      padding: 7px 10px;
+    }
+    table.pivot thead th {
+      background: #bae6fd;
+      color: #0f172a;
+      font-weight: 700;
+      text-align: center;
+    }
+    table.pivot thead th:first-child { text-align: left; }
+    tr.div-row td {
+      background: #f8fafc;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .toggle-btn {
+      border: 1px solid #64748b;
+      background: #fff;
+      color: #0f172a;
+      width: 18px;
+      height: 18px;
+      line-height: 14px;
+      font-size: 12px;
+      font-weight: 800;
+      border-radius: 3px;
+      cursor: pointer;
+      margin-right: 6px;
+      padding: 0;
+    }
+    td.prod-cell { padding-left: 28px; color: #1e293b; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr.div-row td.num { text-align: center; }
+    tr.grand-row td {
+      background: #bae6fd;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 14px;
+      text-align: center;
+    }
+    tr.grand-row td:first-child { text-align: left; }
+
+    .placeholder-section {
+      border: 1px dashed #94a3b8;
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 28px;
+      text-align: center;
+    }
+    .placeholder-section h2 { margin: 0 0 8px; }
+    .placeholder-section p { margin: 0; color: var(--muted); font-size: 14px; }
     @media print { .no-print { display: none !important; } }
   </style>
 </head>
@@ -55,60 +194,35 @@
     <header class="hero">
       <div>
         <div style="font-size:12px;opacity:.9;text-transform:uppercase;letter-spacing:.08em;">Department of Posts • Indore Region</div>
-        <h1>RO Indore — Daily Report</h1>
-        <p>Division-wise &amp; Product-wise Article Count and Postage with Subtotals &amp; Grand Total</p>
+        <h1>RO Indore — Analytics &amp; Reports Hub</h1>
+        <p>5 Sections • Section 1: Product Wise Analysis Report (Live Sheet Sync)</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
-        <a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/edit?gid=1304236426#gid=1304236426" target="_blank" rel="noopener">Open Google Sheet</a>
-        <a class="btn ghost" href="./index.html">← Back to Portal</a>
+        <a class="btn ghost" href="https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/edit?gid=1304236426#gid=1304236426" target="_blank" rel="noopener">Open Sheet</a>
+        <a class="btn ghost" href="./index.html">← Portal Home</a>
       </div>
     </header>
 
-    <section class="kpis">
-      <div class="kpi red"><div class="label">Divisions</div><div class="val" id="kpiDivs">0</div></div>
-      <div class="kpi blue"><div class="label">Products</div><div class="val" id="kpiProds">0</div></div>
-      <div class="kpi green"><div class="label">Total Articles</div><div class="val" id="kpiArticles">0</div></div>
-      <div class="kpi orange"><div class="label">Total Postage (₹)</div><div class="val" id="kpiPostage">₹0.00</div></div>
-    </section>
-
-    <main class="card">
-      <div class="toolbar no-print">
-        <div class="filters">
-          <select id="divFilter" class="btn"><option value="ALL">All Divisions</option></select>
-          <select id="prodFilter" class="btn"><option value="ALL">All Products</option></select>
-          <button type="button" class="btn primary" id="refreshBtn">Refresh Live Sheet</button>
-          <button type="button" class="btn green" id="exportBtn">Export CSV</button>
-          <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
-        </div>
-        <span id="statusBadge" class="badge warn">Loading Google Sheet...</span>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Division Name</th>
-              <th>Product Name</th>
-              <th class="num">Article Count</th>
-              <th class="num">Postage (₹)</th>
-            </tr>
-          </thead>
-          <tbody id="reportBody">
-            <tr><td colspan="4" style="text-align:center;padding:24px;">Data load ho raha hai...</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="note">
-        Sheet columns expected: <strong>Division Name</strong>, <strong>Product Name</strong>, <strong>Article Count</strong>, and <strong>Postage</strong>. Division-wise Subtotal aur Grand Total automatically calculate hote hain.
-      </div>
-    </main>
+    <nav class="section-nav no-print" id="sectionNav"></nav>
+    <main class="card" id="sectionContainer"></main>
   </div>
 
   <script>
     const SHEET_CSV_URL =
       "https://docs.google.com/spreadsheets/d/1GNszfLa8SGOx6pr8hAVz-QBakZwBRSnIZNMMYAji6vo/export?format=csv&gid=1304236426";
 
+    const SECTIONS = [
+      { id: "sec-1", title: "1. Product Wise Analysis Report", isActiveReport: true },
+      { id: "sec-2", title: "2. Division Performance Summary", isActiveReport: false },
+      { id: "sec-3", title: "3. Revenue & Postage Trend", isActiveReport: false },
+      { id: "sec-4", title: "4. Booking vs Delivery Audit", isActiveReport: false },
+      { id: "sec-5", title: "5. Exception & Nil Booking", isActiveReport: false }
+    ];
+
+    let activeSectionId = "sec-1";
     let rawRows = [];
+    let reportDateLabel = "From Sheet";
+    let collapsedDivs = new Set();
 
     function parseCSV(text) {
       const rows = [];
@@ -134,172 +248,274 @@
 
     const toNum = (v) => Number(String(v ?? "0").replace(/[,₹\s]/g, "")) || 0;
 
-    function mapRows(csvText) {
+    function detectDateFromMatrix(matrix) {
+      const dateRegex = /\b(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}|\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4})\b/;
+      for (let r = 0; r < Math.min(8, matrix.length); r++) {
+        for (let c = 0; c < matrix[r].length; c++) {
+          const cell = String(matrix[r][c] || "").trim();
+          const m = cell.match(dateRegex);
+          if (m) return m[1];
+        }
+      }
+      return new Date().toLocaleDateString("en-IN");
+    }
+
+    function mapSheet(csvText) {
       const matrix = parseCSV(csvText).filter((r) => r.some((c) => String(c).trim() !== ""));
       if (matrix.length < 2) return [];
+      reportDateLabel = detectDateFromMatrix(matrix);
+
       let hIdx = 0;
-      for (let i = 0; i < Math.min(5, matrix.length); i++) {
+      for (let i = 0; i < Math.min(6, matrix.length); i++) {
         const j = matrix[i].join(" ").toLowerCase();
         if (j.includes("division") || j.includes("product") || j.includes("article") || j.includes("postage")) {
           hIdx = i; break;
         }
       }
       const headers = matrix[hIdx].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
-      const find = (pred, fallback) => {
-        const idx = headers.findIndex(pred);
-        return idx >= 0 ? idx : fallback;
+      const find = (pred, fb) => {
+        const i = headers.findIndex(pred);
+        return i >= 0 ? i : fb;
       };
       const divI = find((h) => h.includes("division"), 0);
       const prodI = find((h) => h.includes("product") || h.includes("service"), 1);
-      const artI = find((h) => h.includes("article") || h.includes("count") || h.includes("qty"), 2);
-      const postI = find((h) => h.includes("postage") || h.includes("amount") || h.includes("revenue"), 3);
+      const artI = find((h) => h.includes("article") || h.includes("count"), 2);
+      const postI = find((h) => h.includes("postage") || h.includes("amount"), 3);
+      const dateI = headers.findIndex((h) => h.includes("date"));
 
-      return matrix.slice(hIdx + 1).map((r) => {
+      const rows = matrix.slice(hIdx + 1).map((r) => {
         const division = (r[divI] || "").trim();
         const product = (r[prodI] || "").trim();
-        if (!division || division.toUpperCase() === "TOTAL" || division.toUpperCase().includes("GRAND TOTAL")) return null;
+        if (!division || division.toUpperCase() === "TOTAL" || division.toUpperCase().includes("GRAND")) return null;
+        if (dateI >= 0 && r[dateI]) reportDateLabel = String(r[dateI]).trim();
         return {
           division,
           product: product || "Unspecified",
-          articles: toNum(r[artI]),
-          postage: toNum(r[postI])
+          articles: Math.round(toNum(r[artI])),
+          postage: Math.round(toNum(r[postI]))
         };
       }).filter(Boolean);
+
+      return rows;
     }
 
-    function populateFilters() {
-      const divSel = document.getElementById("divFilter");
-      const prodSel = document.getElementById("prodFilter");
-      const prevDiv = divSel.value, prevProd = prodSel.value;
-      const divs = [...new Set(rawRows.map((r) => r.division))].sort();
-      const prods = [...new Set(rawRows.map((r) => r.product))].sort();
-      divSel.innerHTML = `<option value="ALL">All Divisions</option>` + divs.map((d) => `<option value="${d}">${d}</option>`).join("");
-      prodSel.innerHTML = `<option value="ALL">All Products</option>` + prods.map((p) => `<option value="${p}">${p}</option>`).join("");
-      if (divs.includes(prevDiv)) divSel.value = prevDiv;
-      if (prods.includes(prevProd)) prodSel.value = prevProd;
-    }
-
-    function getFilteredAggregated() {
-      const dF = document.getElementById("divFilter").value;
-      const pF = document.getElementById("prodFilter").value;
-      const filtered = rawRows.filter((r) => (dF === "ALL" || r.division === dF) && (pF === "ALL" || r.product === pF));
-
-      // Group by Division -> Product
+    function buildPivotMap() {
+      const divFilter = document.getElementById("divFilter")?.value || "ALL";
       const map = new Map();
-      filtered.forEach((r) => {
-        if (!map.has(r.division)) map.set(r.division, new Map());
-        const pMap = map.get(r.division);
-        const cur = pMap.get(r.product) || { articles: 0, postage: 0 };
-        cur.articles += r.articles;
-        cur.postage += r.postage;
-        pMap.set(r.product, cur);
-      });
+      rawRows
+        .filter((r) => divFilter === "ALL" || r.division === divFilter)
+        .forEach((r) => {
+          if (!map.has(r.division)) map.set(r.division, new Map());
+          const pMap = map.get(r.division);
+          const cur = pMap.get(r.product) || { articles: 0, postage: 0 };
+          cur.articles += r.articles;
+          cur.postage += r.postage;
+          pMap.set(r.product, cur);
+        });
       return map;
     }
 
-    function render() {
-      const grouped = getFilteredAggregated();
-      const body = document.getElementById("reportBody");
-      const divKeys = [...grouped.keys()].sort();
-      if (!divKeys.length) {
-        body.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;">Koi matching record nahi mila.</td></tr>`;
-        document.getElementById("kpiDivs").textContent = "0";
-        document.getElementById("kpiProds").textContent = "0";
-        document.getElementById("kpiArticles").textContent = "0";
-        document.getElementById("kpiPostage").textContent = "₹0.00";
-        return;
-      }
-
-      let html = "";
+    function exportExcel() {
+      const map = buildPivotMap();
+      const aoa = [
+        [`Product Wise Analysis Report For Date "${reportDateLabel}"`],
+        ["Row Labels", "Sum of article-count", "Sum of postage"]
+      ];
       let grandArt = 0, grandPost = 0;
-      const uniqueProds = new Set();
-
-      divKeys.forEach((div) => {
-        const pMap = grouped.get(div);
-        const pKeys = [...pMap.keys()].sort();
+      [...map.keys()].sort().forEach((div) => {
+        const pMap = map.get(div);
         let subArt = 0, subPost = 0;
-        pKeys.forEach((prod) => {
-          uniqueProds.add(prod);
-          const v = pMap.get(prod);
-          subArt += v.articles;
-          subPost += v.postage;
-          html += `<tr>
-            <td>${div}</td>
-            <td>${prod}</td>
-            <td class="num">${v.articles.toLocaleString("en-IN")}</td>
-            <td class="num">₹${v.postage.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-          </tr>`;
-        });
-        grandArt += subArt;
-        grandPost += subPost;
-        html += `<tr class="subtotal-row">
-          <td colspan="2">${div} — Subtotal</td>
-          <td class="num">${subArt.toLocaleString("en-IN")}</td>
-          <td class="num">₹${subPost.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-        </tr>`;
-      });
-
-      html += `<tr class="grandtotal-row">
-        <td colspan="2">GRAND TOTAL</td>
-        <td class="num">${grandArt.toLocaleString("en-IN")}</td>
-        <td class="num">₹${grandPost.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-      </tr>`;
-
-      body.innerHTML = html;
-      document.getElementById("kpiDivs").textContent = divKeys.length;
-      document.getElementById("kpiProds").textContent = uniqueProds.size;
-      document.getElementById("kpiArticles").textContent = grandArt.toLocaleString("en-IN");
-      document.getElementById("kpiPostage").textContent = "₹" + grandPost.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-
-    function exportCsv() {
-      const grouped = getFilteredAggregated();
-      const lines = ["Division Name,Product Name,Article Count,Postage"];
-      let grandArt = 0, grandPost = 0;
-      [...grouped.keys()].sort().forEach((div) => {
-        const pMap = grouped.get(div);
-        let subArt = 0, subPost = 0;
+        const prodLines = [];
         [...pMap.keys()].sort().forEach((prod) => {
           const v = pMap.get(prod);
           subArt += v.articles; subPost += v.postage;
-          lines.push(`"${div}","${prod}",${v.articles},${v.postage.toFixed(2)}`);
+          prodLines.push([`  ${prod}`, v.articles, v.postage]);
         });
         grandArt += subArt; grandPost += subPost;
-        lines.push(`"${div} Subtotal","",${subArt},${subPost.toFixed(2)}`);
+        aoa.push([div, subArt, subPost], ...prodLines);
       });
-      lines.push(`"GRAND TOTAL","",${grandArt},${grandPost.toFixed(2)}`);
-      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "ro-indore-daily-report.csv";
-      a.click();
+      aoa.push(["Grand Total", grandArt, grandPost]);
+      const wb = XLSX.utils.book_new();
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      XLSX.utils.book_append_sheet(wb, ws, "Product Wise Report");
+      XLSX.writeFile(wb, `Product-Wise-Analysis-${reportDateLabel.replace(/[^a-zA-Z0-9_-]/g, "_")}.xlsx`);
+    }
+
+    async function exportJPG() {
+      const area = document.getElementById("exportArea");
+      if (!area || !window.html2canvas) return;
+      const canvas = await html2canvas(area, { scale: 2, backgroundColor: "#ffffff" });
+      const link = document.createElement("a");
+      link.download = `Product-Wise-Analysis-${reportDateLabel.replace(/[^a-zA-Z0-9_-]/g, "_")}.jpg`;
+      link.href = canvas.toDataURL("image/jpeg", 0.95);
+      link.click();
+    }
+
+    async function exportPDF() {
+      const area = document.getElementById("exportArea");
+      if (!area || !window.html2canvas || !window.jspdf) return;
+      const canvas = await html2canvas(area, { scale: 2, backgroundColor: "#ffffff" });
+      const imgData = canvas.toDataURL("image/jpeg", 0.95);
+      const { jsPDF } = window.jspdf;
+      const pdf = new jsPDF("p", "mm", "a4");
+      const pageW = pdf.internal.pageSize.getWidth() - 16;
+      const pageH = pdf.internal.pageSize.getHeight() - 16;
+      const imgH = (canvas.height * pageW) / canvas.width;
+
+      let heightLeft = imgH;
+      let position = 8;
+      pdf.addImage(imgData, "JPEG", 8, position, pageW, imgH);
+      heightLeft -= pageH;
+      while (heightLeft > 0) {
+        position = heightLeft - imgH + 8;
+        pdf.addPage();
+        pdf.addImage(imgData, "JPEG", 8, position, pageW, imgH);
+        heightLeft -= pageH;
+      }
+      pdf.save(`Product-Wise-Analysis-${reportDateLabel.replace(/[^a-zA-Z0-9_-]/g, "_")}.pdf`);
+    }
+
+    function renderSectionNav() {
+      const nav = document.getElementById("sectionNav");
+      nav.innerHTML = "";
+      SECTIONS.forEach((s) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `sec-btn ${s.id === activeSectionId ? "active" : ""}`;
+        b.textContent = s.title;
+        b.onclick = () => { activeSectionId = s.id; render(); };
+        nav.appendChild(b);
+      });
+    }
+
+    function renderSection1(container) {
+      const divs = [...new Set(rawRows.map((r) => r.division))].sort();
+      const prevFilter = document.getElementById("divFilter")?.value || "ALL";
+      const map = buildPivotMap();
+      const divKeys = [...map.keys()].sort();
+
+      let grandArt = 0, grandPost = 0;
+      let rowsHtml = "";
+
+      divKeys.forEach((div) => {
+        const pMap = map.get(div);
+        let subArt = 0, subPost = 0;
+        pMap.forEach((v) => { subArt += v.articles; subPost += v.postage; });
+        grandArt += subArt;
+        grandPost += subPost;
+        const isCollapsed = collapsedDivs.has(div);
+
+        rowsHtml += `
+          <tr class="div-row">
+            <td><button type="button" class="toggle-btn" data-div="${div}">${isCollapsed ? "+" : "−"}</button>${div}</td>
+            <td class="num">${subArt}</td>
+            <td class="num">${subPost}</td>
+          </tr>`;
+
+        if (!isCollapsed) {
+          [...pMap.keys()].sort().forEach((prod) => {
+            const v = pMap.get(prod);
+            rowsHtml += `
+              <tr>
+                <td class="prod-cell">${prod}</td>
+                <td class="num">${v.articles}</td>
+                <td class="num">${v.postage}</td>
+              </tr>`;
+          });
+        }
+      });
+
+      rowsHtml += `
+        <tr class="grand-row">
+          <td>Grand Total</td>
+          <td>${grandArt}</td>
+          <td>${grandPost}</td>
+        </tr>`;
+
+      container.innerHTML = `
+        <div class="toolbar no-print">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="divFilter" class="btn">
+              <option value="ALL">All Divisions</option>
+              ${divs.map((d) => `<option value="${d}" ${d === prevFilter ? "selected" : ""}>${d}</option>`).join("")}
+            </select>
+            <button type="button" class="btn primary" id="refreshBtn">Refresh Sheet</button>
+            <button type="button" class="btn green" id="exportExcelBtn">Download Excel</button>
+            <button type="button" class="btn dark" id="exportPdfBtn">Download PDF</button>
+            <button type="button" class="btn orange" id="exportJpgBtn">Download JPG</button>
+          </div>
+          <span id="statusBadge" class="badge">${rawRows.length ? `Live • ${rawRows.length} rows` : "Syncing..."}</span>
+        </div>
+
+        <div id="exportArea">
+          <div class="pivot-title">Product Wise Analysis Report For Date "${reportDateLabel}"</div>
+          <div class="table-wrap">
+            <table class="pivot">
+              <thead>
+                <tr>
+                  <th>Row Labels</th>
+                  <th class="num">Sum of article-count</th>
+                  <th class="num">Sum of postage</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rowsHtml || `<tr><td colspan="3" style="text-align:center;padding:20px;">No data available</td></tr>`}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("divFilter").onchange = () => render();
+      document.getElementById("refreshBtn").onclick = loadSheet;
+      document.getElementById("exportExcelBtn").onclick = exportExcel;
+      document.getElementById("exportPdfBtn").onclick = exportPDF;
+      document.getElementById("exportJpgBtn").onclick = exportJPG;
+
+      document.querySelectorAll(".toggle-btn").forEach((btn) => {
+        btn.onclick = () => {
+          const d = btn.dataset.div;
+          if (collapsedDivs.has(d)) collapsedDivs.delete(d);
+          else collapsedDivs.add(d);
+          render();
+        };
+      });
+    }
+
+    function renderPlaceholderSection(container, sec) {
+      container.innerHTML = `
+        <div class="placeholder-section">
+          <h2>${sec.title}</h2>
+          <p>Is section ka layout/link baad me attach kiya jayega. Filhal <strong>1. Product Wise Analysis Report</strong> live hai.</p>
+        </div>
+      `;
+    }
+
+    function render() {
+      renderSectionNav();
+      const container = document.getElementById("sectionContainer");
+      const sec = SECTIONS.find((s) => s.id === activeSectionId) || SECTIONS[0];
+      if (sec.isActiveReport) renderSection1(container);
+      else renderPlaceholderSection(container, sec);
     }
 
     async function loadSheet() {
+      render();
       const badge = document.getElementById("statusBadge");
-      badge.className = "badge warn";
-      badge.textContent = "Syncing Google Sheet...";
+      if (badge) { badge.className = "badge warn"; badge.textContent = "Syncing Google Sheet..."; }
       try {
         const res = await fetch(`${SHEET_CSV_URL}&t=${Date.now()}`, { cache: "no-store" });
         if (!res.ok) throw new Error("HTTP " + res.status);
         const text = await res.text();
-        rawRows = mapRows(text);
-        if (!rawRows.length) throw new Error("No valid rows");
-        populateFilters();
+        rawRows = mapSheet(text);
         render();
-        badge.className = "badge";
-        badge.textContent = `Live • ${rawRows.length} rows loaded`;
       } catch (e) {
-        badge.className = "badge warn";
-        badge.textContent = "Sheet not public / CORS blocked — Publish to web (CSV) zaroor karein";
-        document.getElementById("reportBody").innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px;">Google Sheet load nahi hui. Sheet me <strong>File → Share → Publish to web → CSV</strong> karein.</td></tr>`;
+        render();
+        const b = document.getElementById("statusBadge");
+        if (b) { b.className = "badge warn"; b.textContent = "Sheet not public / Publish to web (CSV) required"; }
       }
     }
 
-    document.getElementById("divFilter").addEventListener("change", render);
-    document.getElementById("prodFilter").addEventListener("change", render);
-    document.getElementById("refreshBtn").addEventListener("click", loadSheet);
-    document.getElementById("exportBtn").addEventListener("click", exportCsv);
     loadSheet();
   </script>
 </body>
