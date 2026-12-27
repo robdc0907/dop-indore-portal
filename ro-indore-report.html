@@ -60,6 +60,27 @@
       border: 1px solid rgba(255, 255, 255, 0.55);
       white-space: nowrap;
     }
+    .date-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .date-box input {
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 13px;
+      width: 124px;
+      background: #fff;
+      color: var(--text);
+    }
 
     .section-nav {
       background: var(--card);
@@ -239,6 +260,11 @@
           <select id="divFilter" class="btn">
             <option value="ALL">All Divisions</option>
           </select>
+          <label class="date-box" for="reportDateInput">
+            <span>Date:</span>
+            <input type="text" id="reportDateInput" placeholder="DD/MM/YYYY" autocomplete="off" />
+            <button type="button" class="btn" id="autoDateBtn" style="padding:4px 8px;font-size:11px;">Auto</button>
+          </label>
           <button type="button" class="btn primary" id="refreshBtn">Refresh Sheet</button>
           <button type="button" class="btn" id="demoBtn">Load Demo Data</button>
           <button type="button" class="btn green" id="exportExcelBtn">Download Excel</button>
@@ -327,8 +353,24 @@
       };
 
       let rawRows = [];
-      let reportDateLabel = "From Sheet";
+      let autoDateLabel = "From Sheet";
+      let manualDateOverride = "";
       let collapsedDivs = new Set();
+
+      function getActiveDateLabel() {
+        const typed = (document.getElementById("reportDateInput").value || "").trim();
+        return typed || manualDateOverride || autoDateLabel;
+      }
+
+      function applyDetectedDate(label, forceManualReset) {
+        autoDateLabel = label || "From Sheet";
+        if (forceManualReset) {
+          manualDateOverride = "";
+          document.getElementById("reportDateInput").value = autoDateLabel;
+        } else if (!manualDateOverride && !(document.getElementById("reportDateInput").value || "").trim()) {
+          document.getElementById("reportDateInput").value = autoDateLabel;
+        }
+      }
 
       function setDiag(msg) {
         const el = document.getElementById("diagBox");
@@ -415,7 +457,7 @@
           return r.some(function (c) { return String(c == null ? "" : c).trim() !== ""; });
         });
         if (clean.length < 2) return [];
-        reportDateLabel = detectDate(clean);
+        let detected = detectDate(clean);
 
         let hIdx = 0;
         for (let i = 0; i < Math.min(6, clean.length); i++) {
@@ -436,11 +478,11 @@
         const postI = find(function (h) { return h.indexOf("postage") >= 0 || h.indexOf("amount") >= 0; }, 3);
         const dateI = headers.findIndex(function (h) { return h.indexOf("date") >= 0; });
 
-        return clean.slice(hIdx + 1).map(function (r) {
+        const mapped = clean.slice(hIdx + 1).map(function (r) {
           const rawDiv = String(r[divI] || "").trim();
           const prod = String(r[prodI] || "").trim();
           if (!rawDiv || rawDiv.toUpperCase() === "TOTAL" || rawDiv.toUpperCase().indexOf("GRAND") >= 0) return null;
-          if (dateI >= 0 && r[dateI]) reportDateLabel = String(r[dateI]).trim();
+          if (dateI >= 0 && r[dateI]) detected = String(r[dateI]).trim();
           return {
             division: resolveDivisionName(rawDiv, headers, r),
             product: prod || "Unspecified",
@@ -448,6 +490,9 @@
             postage: Math.round(toNum(r[postI]))
           };
         }).filter(Boolean);
+
+        applyDetectedDate(detected, false);
+        return mapped;
       }
 
       function buildPivotMap() {
@@ -476,8 +521,9 @@
       }
 
       function renderPivot(emptyMsg) {
+        const dateLabel = getActiveDateLabel();
         document.getElementById("pivotTitle").textContent =
-          'Product Wise Analysis Report For Date "' + reportDateLabel + '"';
+          'Product Wise Analysis Report For Date "' + dateLabel + '"';
         const map = buildPivotMap();
         const divKeys = Array.from(map.keys()).sort();
         const body = document.getElementById("pivotBody");
@@ -660,7 +706,7 @@
       }
 
       function loadDemo() {
-        reportDateLabel = DEMO_ROWS[0].date;
+        applyDetectedDate(DEMO_ROWS[0].date, false);
         rawRows = DEMO_ROWS.map(function (r) { return Object.assign({}, r); });
         updateFilterOptions();
         renderPivot();
@@ -692,14 +738,15 @@
       }
 
       function safeFileDate() {
-        return reportDateLabel.replace(/[^a-zA-Z0-9_-]/g, "_");
+        return getActiveDateLabel().replace(/[^a-zA-Z0-9_-]/g, "_");
       }
 
       function exportExcel() {
         if (!window.XLSX) return alert("Excel export abhi load ho raha hai, 2 second baad try karein.");
+        const dateLabel = getActiveDateLabel();
         const map = buildPivotMap();
         const aoa = [
-          ['Product Wise Analysis Report For Date "' + reportDateLabel + '"'],
+          ['Product Wise Analysis Report For Date "' + dateLabel + '"'],
           ["Row Labels", "Sum of article-count", "Sum of postage"]
         ];
         let gArt = 0, gPost = 0;
@@ -725,6 +772,7 @@
 
       async function exportJPG() {
         if (!window.html2canvas) return alert("JPG export abhi load ho raha hai, 2 second baad try karein.");
+        renderPivot();
         const canvas = await html2canvas(document.getElementById("exportArea"), { scale: 2, backgroundColor: "#ffffff" });
         const link = document.createElement("a");
         link.download = "Product-Wise-Analysis-" + safeFileDate() + ".jpg";
@@ -734,6 +782,7 @@
 
       async function exportPDF() {
         if (!window.html2canvas || !window.jspdf) return alert("PDF export abhi load ho raha hai, 2 second baad try karein.");
+        renderPivot();
         const area = document.getElementById("exportArea");
         const canvas = await html2canvas(area, { scale: 2, backgroundColor: "#ffffff" });
         const imgData = canvas.toDataURL("image/jpeg", 0.95);
@@ -766,6 +815,15 @@
             document.getElementById("placeholderTitle").textContent = SECTION_TITLES[sec] || sec;
           }
         });
+      });
+
+      document.getElementById("reportDateInput").addEventListener("input", function (e) {
+        manualDateOverride = (e.target.value || "").trim();
+        renderPivot();
+      });
+      document.getElementById("autoDateBtn").addEventListener("click", function () {
+        applyDetectedDate(autoDateLabel, true);
+        renderPivot();
       });
 
       document.getElementById("divFilter").addEventListener("change", renderPivot);
