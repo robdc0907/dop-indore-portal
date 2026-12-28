@@ -246,7 +246,7 @@
       </div>
     </header>
 
-        <nav class="section-nav no-print" id="sectionNav">
+    <nav class="section-nav no-print" id="sectionNav">
       <button type="button" class="sec-btn active" data-sec="sec-1">1. Product Wise Analysis Report</button>
       <button type="button" class="sec-btn" data-sec="sec-2">2. BNPL Monthly Statement</button>
       <button type="button" class="sec-btn" data-sec="sec-3">3. Ganga Jal Monthly Statement</button>
@@ -302,7 +302,7 @@
     <section class="card hidden" id="placeholderPanel">
       <div class="placeholder-section">
         <h2 id="placeholderTitle">Section</h2>
-        <p>Is section ka layout/link baad me attach kiya jayega. Filhal <strong>1. Product Wise Analysis Report</strong> live hai.</p>
+        <p>Is section ka layout/link baad me attach kiya jayega. Filhal <strong>1. Product Wise Analysis Report</strong> aur <strong>2. BNPL Monthly Statement</strong> live hain.</p>
       </div>
     </section>
   </div>
@@ -338,13 +338,13 @@
       };
 
       const DEMO_ROWS = [
-        { date: "27/12/2026", division: "Indore Division", product: "Gyan Post", articles: 22, postage: 1040 },
-        { date: "27/12/2026", division: "Indore Division", product: "Indiapost Parcel Contractual", articles: 757, postage: 52470 },
-        { date: "27/12/2026", division: "Indore Division", product: "Indiapost parcel Retail", articles: 163, postage: 45822 },
-        { date: "27/12/2026", division: "Indore Division", product: "Inland Speed Post Document", articles: 4251, postage: 169821 }
+        { date: "28/12/2026", division: "Indore Division", product: "Gyan Post", articles: 22, postage: 1040 },
+        { date: "28/12/2026", division: "Indore Division", product: "Indiapost Parcel Contractual", articles: 757, postage: 52470 },
+        { date: "28/12/2026", division: "Indore Division", product: "Indiapost parcel Retail", articles: 163, postage: 45822 },
+        { date: "28/12/2026", division: "Indore Division", product: "Inland Speed Post Document", articles: 4251, postage: 169821 }
       ];
 
-            const SECTION_TITLES = {
+      const SECTION_TITLES = {
         "sec-1": "1. Product Wise Analysis Report",
         "sec-2": "2. BNPL Monthly Statement",
         "sec-3": "3. Ganga Jal Monthly Statement",
@@ -801,9 +801,13 @@
 
       document.querySelectorAll("#sectionNav .sec-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
+          const sec = btn.getAttribute("data-sec");
+          if (sec === "sec-2") {
+            window.location.href = "./bnpl-monthly-statement.html";
+            return;
+          }
           document.querySelectorAll("#sectionNav .sec-btn").forEach(function (b) { b.classList.remove("active"); });
           btn.classList.add("active");
-          const sec = btn.getAttribute("data-sec");
           const s1 = document.getElementById("section1Panel");
           const ph = document.getElementById("placeholderPanel");
           if (sec === "sec-1") {
