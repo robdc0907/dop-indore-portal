@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BNPL Monthly Statement • RO Indore</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --maroon: #990000;
+      --gold: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    .container { max-width: 1320px; margin: 18px auto; padding: 0 14px 40px; }
+
+    .hero {
+      background: linear-gradient(110deg, #7f1d1d 0%, #b91c1c 50%, #ea580c 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 20px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 12px 24px -14px rgba(127, 29, 29, 0.55);
+    }
+    .hero h1 { margin: 3px 0; font-size: 24px; }
+    .hero p { margin: 0; font-size: 13px; opacity: 0.92; }
+    .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+    .btn.green { background: #15803d; color: #fff; border-color: #15803d; }
+    .btn.dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+    .btn.orange { background: #ea580c; color: #fff; border-color: #ea580c; }
+    .btn.ghost {
+      background: rgba(15, 23, 42, 0.28);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.55);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      margin-top: 14px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .field select, .field input {
+      border: 1px solid #94a3b8;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .div-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .div-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .div-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .div-head label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .status-dot {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+      font-weight: 700;
+    }
+    .status-dot.ok { background: #dcfce7; color: #166534; }
+    .status-dot.err { background: #fee2e2; color: #991b1b; }
+
+    /* Official Statement Format Table */
+    #statementArea {
+      background: #fff;
+      padding: 14px;
+      border: 1px solid #64748b;
+      border-radius: 6px;
+      overflow-x: auto;
+    }
+    table.bnpl-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 12.5px;
+      color: #000;
+      min-width: 920px;
+    }
+    table.bnpl-table th, table.bnpl-table td {
+      border: 1px solid #1e293b;
+      padding: 5px 6px;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .title-bar {
+      background: #990000;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .meta-grad {
+      background: linear-gradient(90deg, #4b5563 0%, #9f1239 50%, #374151 100%);
+      color: #fff;
+      font-weight: 700;
+    }
+    .sec-band {
+      background: #facc15;
+      color: #000;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .sub-head {
+      background: #e0f2fe;
+      color: #000;
+      font-weight: 700;
+    }
+    .val-cell {
+      font-weight: 700;
+      font-size: 13px;
+      background: #fff;
+    }
+    .mismatch {
+      background: #fecaca !important;
+      color: #991b1b !important;
+      border: 2px solid #dc2626 !important;
+      font-weight: 900 !important;
+    }
+    .foot-note {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 16px;
+      font-family: "Times New Roman", Georgia, serif;
+      font-size: 13px;
+      color: #000;
+      padding: 0 6px;
+    }
+    .alert-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #f59e0b;
+    }
+    .alert-box.err {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #dc2626;
+    }
+    .alert-box.ok {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #16a34a;
+    }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="hero no-print">
+      <div>
+        <div style="font-size:12px;opacity:.9;text-transform:uppercase;letter-spacing:.08em;">Department of Posts • Indore Region</div>
+        <h1>2. BNPL Monthly Statement</h1>
+        <p>8-Division Excel Upload • Checkbox Consolidation • Previous Month Balance Audit</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="btn ghost" href="./ro-indore-report.html">&larr; Reports Hub</a>
+        <a class="btn ghost" href="./index.html">Portal Home</a>
+      </div>
+    </header>
+
+    <section class="card no-print">
+      <div class="controls">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <label class="field">Month:
+            <select id="monthSelect">
+              <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+              <option value="04">Apr</option><option value="05">May</option><option value="06">Jun</option>
+              <option value="07" selected>Jul</option><option value="08">Aug</option><option value="09">Sep</option>
+              <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+            </select>
+          </label>
+          <label class="field">Year:
+            <input type="number" id="yearInput" min="2020" max="2035" value="2026" style="width:80px;" />
+          </label>
+          <label class="field">Letter Date:
+            <input type="text" id="letterDateInput" placeholder="DD.MM.YYYY" value="28.12.2026" style="width:110px;" />
+          </label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn" id="selectAllBtn">Select All 8</button>
+          <button type="button" class="btn" id="clearAllBtn">Unselect All</button>
+          <button type="button" class="btn" id="demoBtn">Load Sample Data</button>
+          <button type="button" class="btn primary" id="consolidateBtn">Generate Consolidated Report</button>
+          <button type="button" class="btn green" id="syncSheetBtn">Save to Google Sheet</button>
+        </div>
+      </div>
+
+      <div class="div-grid" id="divisionGrid"></div>
+      <div id="auditBanner" class="alert-box">Ready: Division Excel files upload karein, checkboxes select karein, aur <strong>Generate Consolidated Report</strong> dabayein.</div>
+    </section>
+
+    <section class="card">
+      <div class="controls no-print" style="margin-bottom:12px;">
+        <div style="font-size:13px;font-weight:700;">Consolidated Report Preview</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn green" id="exportExcelBtn">Download Excel</button>
+          <button type="button" class="btn dark" id="exportPdfBtn">Download PDF (1 Page)</button>
+          <button type="button" class="btn orange" id="exportJpgBtn">Download JPG</button>
+        </div>
+      </div>
+
+      <div id="statementArea">
+        <table class="bnpl-table" id="bnplTable">
+          <thead>
+            <tr>
+              <th colspan="10" class="title-bar">MONTHLY STATEMENT OF BNPL OUTSTANDING UNDER SPEED POST</th>
+            </tr>
+            <tr>
+              <th colspan="2">Name of Region</th>
+              <th colspan="4" class="meta-grad">Indore Region</th>
+              <th colspan="2">Month</th>
+              <th colspan="2" class="meta-grad" id="monthLabelCell">Jul-26</th>
+            </tr>
+          </thead>
+          <tbody id="statementBody"></tbody>
+        </table>
+
+        <div class="foot-note">
+          <div>
+            <div><strong>No.-BDC/BNPL/2026-27</strong> &nbsp;&nbsp;&nbsp;&nbsp; <strong>Dated :-</strong> <span id="letterDateLabel">28.12.2026</span></div>
+            <div>Copy to - Asst. Director (BD), O/o CPMG, MP Circle, Bhopal</div>
+          </div>
+          <div style="text-align:center;">
+            <strong>Asst. Director (III)</strong><br />
+            O/o Postmaster General<br />
+            Indore Region-452001
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script>
+    (function () {
+      // Optional: paste your Google Sheet Published CSV URL (for previous month closing lookup)
+      // and Apps Script Web App URL (for saving division entries to Google Sheet)
+      const SHEET_CSV_URL = "";
+      const SHEET_WEBAPP_URL = "";
+
+      const DIVISIONS = [
+        "Indore", "Dewas", "Dhar", "Khandwa",
+        "Khargone", "Mandsaur", "Ratlam", "Ujjain"
+      ];
+
+      const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+      // Canonical keys for each report column
+      const KEYS = [
+        "bnpl_prev_govt", "bnpl_prev_nongovt",
+        "bnpl_new_govt", "bnpl_new_nongovt",
+        "bnpl_exp_govt", "bnpl_exp_nongovt",
+        "bnpl_ren_govt", "bnpl_ren_nongovt",
+        "bnpl_close_govt", "bnpl_close_nongovt",
+        "adv_prev_govt", "adv_prev_nongovt",
+        "adv_new_govt", "adv_new_nongovt",
+        "adv_exp_govt", "adv_exp_nongovt",
+        "adv_ren_govt", "adv_ren_nongovt",
+        "adv_close_govt", "adv_close_nongovt",
+        "amt_prev_prin", "amt_prev_pen",
+        "amt_bill_prin", "amt_bill_pen",
+        "amt_rec_prin", "amt_rec_pen",
+        "amt_close_prin", "amt_close_pen",
+        "age_lt_1m", "age_up_1m", "age_1_3m", "age_3_6m",
+        "age_6_1y", "age_1_3y", "age_gt_3y"
+      ];
+
+      // Audit pairs: [currentOpeningKey, previousClosingKey, label]
+      const AUDIT_PAIRS = [
+        ["bnpl_prev_govt", "bnpl_close_govt", "BNPL Customers (Govt)"],
+        ["bnpl_prev_nongovt", "bnpl_close_nongovt", "BNPL Customers (Non-Govt)"],
+        ["adv_prev_govt", "adv_close_govt", "Advance Deposit (Govt)"],
+        ["adv_prev_nongovt", "adv_close_nongovt", "Advance Deposit (Non-Govt)"],
+        ["amt_prev_prin", "amt_close_prin", "Outstanding Principal (Rs.)"],
+        ["amt_prev_pen", "amt_close_pen", "Outstanding Penalty (Rs.)"]
+      ];
+
+      const uploadedData = {}; // division -> data object
+      let previousMonthTotals = null;
+
+      function emptyData() {
+        const obj = {};
+        KEYS.forEach((k) => { obj[k] = 0; });
+        obj.remarks = "";
+        return obj;
+      }
+
+      function num(v) {
+        const n = Number(String(v == null ? "0" : v).replace(/[,₹\s]/g, ""));
+        return Number.isFinite(n) ? n : 0;
+      }
+
+      function fmt(n, isMoney) {
+        if (!isMoney) return Math.round(n).toString();
+        return Number(n).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function getSelectedMonthKey() {
+        const mm = document.getElementById("monthSelect").value;
+        const yy = document.getElementById("yearInput").value;
+        return `${yy}-${mm}`;
+      }
+
+      function getPreviousMonthKey() {
+        const m = parseInt(document.getElementById("monthSelect").value, 10);
+        const y = parseInt(document.getElementById("yearInput").value, 10);
+        const pm = m === 1 ? 12 : m - 1;
+        const py = m === 1 ? y - 1 : y;
+        return `${py}-${String(pm).padStart(2, "0")}`;
+      }
+
+      function getDisplayMonthLabel() {
+        const m = parseInt(document.getElementById("monthSelect").value, 10) - 1;
+        const y = String(document.getElementById("yearInput").value).slice(-2);
+        return `${MONTH_NAMES[m]}-${y}`;
+      }
+
+      function buildDivisionGrid() {
+        const grid = document.getElementById("divisionGrid");
+        grid.innerHTML = DIVISIONS.map((div) => `
+          <div class="div-item">
+            <div class="div-head">
+              <label><input type="checkbox" class="div-chk" data-div="${div}" checked /> ${div} Division</label>
+              <span class="status-dot" id="st_${div}">Pending</span>
+            </div>
+            <input type="file" class="div-file" data-div="${div}" accept=".xlsx,.xls,.csv" />
+          </div>
+        `).join("");
+
+        grid.querySelectorAll(".div-file").forEach((inp) => {
+          inp.addEventListener("change", (e) => handleDivisionFile(inp.dataset.div, e.target.files[0]));
+        });
+      }
+
+      function extractFromMatrix(rows) {
+        const d = emptyData();
+        // Strategy 1: Header-based matching (if Excel has column headers matching canonical names)
+        if (rows.length >= 2) {
+          const hRow = rows[0].map((c) => String(c || "").toLowerCase().replace(/[^a-z0-9_]/g, ""));
+          const hasKeys = KEYS.some((k) => hRow.includes(k));
+          if (hasKeys) {
+            KEYS.forEach((k) => {
+              const i = hRow.indexOf(k);
+              if (i >= 0) d[k] = num(rows[1][i]);
+            });
+            return d;
+          }
+        }
+        // Strategy 2: Positional scan matching the standard BNPL statement format rows
+        const numericRows = rows
+          .map((r) => r.map((c) => String(c == null ? "" : c).trim()).filter((x) => x !== "" && !isNaN(num(x))))
+          .filter((r) => r.length >= 7);
+
+        if (numericRows.length >= 4) {
+          const [r1, r2, r3, r4] = numericRows;
+          ["bnpl_prev_govt","bnpl_prev_nongovt","bnpl_new_govt","bnpl_new_nongovt","bnpl_exp_govt","bnpl_exp_nongovt","bnpl_ren_govt","bnpl_ren_nongovt","bnpl_close_govt","bnpl_close_nongovt"].forEach((k, i) => d[k] = num(r1[i]));
+          ["adv_prev_govt","adv_prev_nongovt","adv_new_govt","adv_new_nongovt","adv_exp_govt","adv_exp_nongovt","adv_ren_govt","adv_ren_nongovt","adv_close_govt","adv_close_nongovt"].forEach((k, i) => d[k] = num(r2[i]));
+          ["amt_prev_prin","amt_prev_pen","amt_bill_prin","amt_bill_pen","amt_rec_prin","amt_rec_pen","amt_close_prin","amt_close_pen"].forEach((k, i) => d[k] = num(r3[i]));
+          ["age_lt_1m","age_up_1m","age_1_3m","age_3_6m","age_6_1y","age_1_3y","age_gt_3y"].forEach((k, i) => d[k] = num(r4[i]));
+        }
+        return d;
+      }
+
+      async function handleDivisionFile(div, file) {
+        if (!file) return;
+        const st = document.getElementById("st_" + div);
+        try {
+          let matrix = [];
+          if (file.name.toLowerCase().endsWith(".csv")) {
+            const txt = await file.text();
+            matrix = txt.split(/\r?\n/).map((l) => l.split(","));
+          } else {
+            const buf = await file.arrayBuffer();
+            const wb = XLSX.read(buf, { type: "array" });
+            matrix = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1 });
+          }
+          uploadedData[div] = extractFromMatrix(matrix);
+          st.className = "status-dot ok";
+          st.textContent = "Uploaded";
+        } catch (err) {
+          st.className = "status-dot err";
+          st.textContent = "Error";
+        }
+      }
+
+      function getSelectedDivisions() {
+        return Array.from(document.querySelectorAll(".div-chk:checked"))
+          .map((c) => c.dataset.div)
+          .filter((d) => Boolean(uploadedData[d]));
+      }
+
+      function consolidate() {
+        const total = emptyData();
+        const selected = getSelectedDivisions();
+        selected.forEach((div) => {
+          const d = uploadedData[div];
+          KEYS.forEach((k) => { total[k] += num(d[k]); });
+        });
+        return { total, selected };
+      }
+
+      function loadPreviousFromLocalOrSheet() {
+        const prevKey = getPreviousMonthKey();
+        const saved = localStorage.getItem("bnpl_month_" + prevKey);
+        if (saved) {
+          try { return JSON.parse(saved); } catch (_) {}
+        }
+        return previousMonthTotals;
+      }
+
+      function renderStatement() {
+        document.getElementById("monthLabelCell").textContent = getDisplayMonthLabel();
+        document.getElementById("letterDateLabel").textContent = document.getElementById("letterDateInput").value;
+
+        const { total, selected } = consolidate();
+        const prev = loadPreviousFromLocalOrSheet();
+        const mismatches = [];
+        const mismatchSet = new Set();
+
+        if (prev) {
+          AUDIT_PAIRS.forEach(([curKey, prevKey, label]) => {
+            if (Math.abs(num(total[curKey]) - num(prev[prevKey])) > 0.01) {
+              mismatchSet.add(curKey);
+              mismatches.push(`${label}: Prev Closing ${prev[prevKey]} vs Opening ${total[curKey]}`);
+            }
+          });
+        }
+
+        const cls = (k) => mismatchSet.has(k) ? "val-cell mismatch" : "val-cell";
+        const tip = (k, pk) => mismatchSet.has(k) && prev ? `title="Mismatch! Prev Closing: ${prev[pk]}"` : "";
+
+        document.getElementById("statementBody").innerHTML = `
+          <tr><td colspan="10" class="sec-band">Number of Speed Post BNPL customers in the Division</td></tr>
+          <tr class="sub-head">
+            <td colspan="2">Total Number of customers at the end of previous month</td>
+            <td colspan="2">Number of new customers added during the reporting month</td>
+            <td colspan="2">Number of BNPL agreements expired during the reporting month</td>
+            <td colspan="2">Number of BNPL agreements signed/renewed during the reporting month</td>
+            <td colspan="2">Total Number of customers at the end of reporting month</td>
+          </tr>
+          <tr class="sub-head">
+            <td>Govt.</td><td>Non-Govt.</td><td>Govt.</td><td>Non-Govt.</td><td>Govt.</td><td>Non-Govt.</td><td>Govt.</td><td>Non-Govt.</td><td>Govt.</td><td>Non-Govt.</td>
+          </tr>
+          <tr>
+            <td class="${cls("bnpl_prev_govt")}" ${tip("bnpl_prev_govt","bnpl_close_govt")}>${fmt(total.bnpl_prev_govt)}</td>
+            <td class="${cls("bnpl_prev_nongovt")}" ${tip("bnpl_prev_nongovt","bnpl_close_nongovt")}>${fmt(total.bnpl_prev_nongovt)}</td>
+            <td class="val-cell">${fmt(total.bnpl_new_govt)}</td>
+            <td class="val-cell">${fmt(total.bnpl_new_nongovt)}</td>
+            <td class="val-cell">${fmt(total.bnpl_exp_govt)}</td>
+            <td class="val-cell">${fmt(total.bnpl_exp_nongovt)}</td>
+            <td class="val-cell">${fmt(total.bnpl_ren_govt)}</td>
+            <td class="val-cell">${fmt(total.bnpl_ren_nongovt)}</td>
+            <td class="val-cell">${fmt(total.bnpl_close_govt)}</td>
+            <td class="val-cell">${fmt(total.bnpl_close_nongovt)}</td>
+          </tr>
+
+          <tr><td colspan="10" class="sec-band">Number of Speed Post ADVANCE DEPOSIT customers in the Division</td></tr>
+          <tr class="sub-head">
+            <td colspan="2">Total Number customers at the end of previous month</td>
+            <td colspan="2">Number of new customers added during the reporting month</td>
+            <td colspan="2">Number of Advance Deposit agreements expired during the reporting month</td>
+            <td colspan="2">Number of Advance Deposit agreements signed/renewed during the reporting month</td>
+            <td colspan="2">Total Number of customers at the end of reporting month</td>
+          </tr>
+          <tr class="sub-head">
+            <td>Govt.</td><td>Non-Govt.</td><td>Govt.</td><td>Non-Govt.</td><td>Govt.</td><td>Non-Govt.</td><td>Govt.</td><td>Non-Govt.</td><td>Govt.</td><td>Non-Govt.</td>
+          </tr>
+          <tr>
+            <td class="${cls("adv_prev_govt")}" ${tip("adv_prev_govt","adv_close_govt")}>${fmt(total.adv_prev_govt)}</td>
+            <td class="${cls("adv_prev_nongovt")}" ${tip("adv_prev_nongovt","adv_close_nongovt")}>${fmt(total.adv_prev_nongovt)}</td>
+            <td class="val-cell">${fmt(total.adv_new_govt)}</td>
+            <td class="val-cell">${fmt(total.adv_new_nongovt)}</td>
+            <td class="val-cell">${fmt(total.adv_exp_govt)}</td>
+            <td class="val-cell">${fmt(total.adv_exp_nongovt)}</td>
+            <td class="val-cell">${fmt(total.adv_ren_govt)}</td>
+            <td class="val-cell">${fmt(total.adv_ren_nongovt)}</td>
+            <td class="val-cell">${fmt(total.adv_close_govt)}</td>
+            <td class="val-cell">${fmt(total.adv_close_nongovt)}</td>
+          </tr>
+
+          <tr><td colspan="10" class="sec-band">Amount outstanding under BNPL (in Rs.)</td></tr>
+          <tr class="sub-head">
+            <td colspan="2">Total amount of Speed Post BNPL outstanding at the end of previous month</td>
+            <td colspan="3">Total amount of bills issued for Speed Post BNPL bookings during the month</td>
+            <td colspan="3">Total BNPL amount recovered from the Speed Post BNPL customers in the reporting month</td>
+            <td colspan="2">Total BNPL amount outstanding at the end of reporting month</td>
+          </tr>
+          <tr class="sub-head">
+            <td>Principal Amount</td><td>Penalty</td>
+            <td colspan="2">Principal Amount</td><td>Penalty Imposed</td>
+            <td colspan="2">Principal Amount</td><td>Penalty</td>
+            <td>Principal Amount</td><td>Penalty</td>
+          </tr>
+          <tr>
+            <td class="${cls("amt_prev_prin")}" ${tip("amt_prev_prin","amt_close_prin")}>${fmt(total.amt_prev_prin, true)}</td>
+            <td class="${cls("amt_prev_pen")}" ${tip("amt_prev_pen","amt_close_pen")}>${fmt(total.amt_prev_pen, true)}</td>
+            <td colspan="2" class="val-cell">${fmt(total.amt_bill_prin, true)}</td>
+            <td class="val-cell">${fmt(total.amt_bill_pen, true)}</td>
+            <td colspan="2" class="val-cell">${fmt(total.amt_rec_prin, true)}</td>
+            <td class="val-cell">${fmt(total.amt_rec_pen, true)}</td>
+            <td class="val-cell">${fmt(total.amt_close_prin, true)}</td>
+            <td class="val-cell">${fmt(total.amt_close_pen, true)}</td>
+          </tr>
+
+          <tr><td colspan="10" class="sec-band">Break up of BNPL amount outstanding at the end of reporting month</td></tr>
+          <tr class="sub-head">
+            <td>Less than one month</td>
+            <td>Up to 1 Month</td>
+            <td>1 to 3 Months</td>
+            <td>3-6 Months</td>
+            <td colspan="2">6 Months to 1 Year</td>
+            <td colspan="2">1 to 3 Years</td>
+            <td>Above 3 Years</td>
+            <td>Remarks, if any</td>
+          </tr>
+          <tr>
+            <td class="val-cell">${fmt(total.age_lt_1m, true)}</td>
+            <td class="val-cell">${fmt(total.age_up_1m, true)}</td>
+            <td class="val-cell">${fmt(total.age_1_3m, true)}</td>
+            <td class="val-cell">${fmt(total.age_3_6m, true)}</td>
+            <td colspan="2" class="val-cell">${fmt(total.age_6_1y, true)}</td>
+            <td colspan="2" class="val-cell">${fmt(total.age_1_3y, true)}</td>
+            <td class="val-cell">${fmt(total.age_gt_3y, true)}</td>
+            <td class="val-cell">${total.remarks || ""}</td>
+          </tr>
+        `;
+
+        const banner = document.getElementById("auditBanner");
+        if (!selected.length) {
+          banner.className = "alert-box";
+          banner.textContent = "Koi uploaded division selected nahi hai. Files upload karein ya 'Load Sample Data' try karein.";
+        } else if (mismatches.length) {
+          banner.className = "alert-box err";
+          banner.innerHTML = `<strong>Mismatch Alert (${mismatches.length}):</strong> ${mismatches.join(" | ")}`;
+        } else if (prev) {
+          banner.className = "alert-box ok";
+          banner.textContent = `Audit Passed: ${selected.length} divisions consolidated. Previous month closing matches current opening.`;
+        } else {
+          banner.className = "alert-box";
+          banner.textContent = `Consolidated ${selected.length} division(s): ${selected.join(", ")}. Previous month record abhi stored nahi hai.`;
+        }
+      }
+
+      function loadDemo() {
+        const sample = emptyData();
+        sample.bnpl_prev_govt = 4426; sample.bnpl_prev_nongovt = 40;
+        sample.bnpl_new_govt = 79; sample.bnpl_new_nongovt = 0;
+        sample.bnpl_exp_govt = 14; sample.bnpl_exp_nongovt = 0;
+        sample.bnpl_ren_govt = 14; sample.bnpl_ren_nongovt = 0;
+        sample.bnpl_close_govt = 4496; sample.bnpl_close_nongovt = 40;
+        sample.adv_prev_govt = 110; sample.adv_prev_nongovt = 3819;
+        sample.adv_new_govt = 0; sample.adv_new_nongovt = 265;
+        sample.adv_exp_govt = 4; sample.adv_exp_nongovt = 13;
+        sample.adv_ren_govt = 4; sample.adv_ren_nongovt = 0;
+        sample.adv_close_govt = 110; sample.adv_close_nongovt = 4071;
+        sample.amt_prev_prin = 29177566.17; sample.amt_prev_pen = 11332;
+        sample.amt_bill_prin = 27954497.61; sample.amt_bill_pen = 0;
+        sample.amt_rec_prin = 26147476.62; sample.amt_rec_pen = 2833;
+        sample.amt_close_prin = 30984585.81; sample.amt_close_pen = 8499;
+        sample.age_lt_1m = 6370519.54; sample.age_up_1m = 7804432.7;
+        sample.age_1_3m = 12163229.48; sample.age_3_6m = 2937308.06;
+        sample.age_6_1y = 240490.4; sample.age_1_3y = 162767.4; sample.age_gt_3y = 1312120.2;
+
+        uploadedData["Indore"] = sample;
+        const st = document.getElementById("st_Indore");
+        st.className = "status-dot ok";
+        st.textContent = "Sample";
+        renderStatement();
+      }
+
+      async function saveToSheet() {
+        const { total, selected } = consolidate();
+        if (!selected.length) return alert("Pehle kam se kam ek uploaded division select karein.");
+        const monthKey = getSelectedMonthKey();
+        localStorage.setItem("bnpl_month_" + monthKey, JSON.stringify(total));
+
+        if (!SHEET_WEBAPP_URL) {
+          alert(`Local browser storage me ${monthKey} ka closing save ho gaya! Live Google Sheet write ke liye SHEET_WEBAPP_URL paste karein.`);
+          return;
+        }
+        try {
+          await fetch(SHEET_WEBAPP_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ monthKey, monthLabel: getDisplayMonthLabel(), divisions: selected, total })
+          });
+          alert("Data Google Sheet ko bhej diya gaya hai.");
+        } catch (err) {
+          alert("Sheet sync error: " + err.message);
+        }
+      }
+
+      document.getElementById("selectAllBtn").onclick = () => document.querySelectorAll(".div-chk").forEach((c) => c.checked = true);
+      document.getElementById("clearAllBtn").onclick = () => document.querySelectorAll(".div-chk").forEach((c) => c.checked = false);
+      document.getElementById("demoBtn").onclick = loadDemo;
+      document.getElementById("consolidateBtn").onclick = renderStatement;
+      document.getElementById("syncSheetBtn").onclick = saveToSheet;
+      document.getElementById("monthSelect").onchange = renderStatement;
+      document.getElementById("yearInput").oninput = renderStatement;
+      document.getElementById("letterDateInput").oninput = renderStatement;
+
+      document.getElementById("exportExcelBtn").onclick = () => {
+        if (!window.XLSX) return;
+        const wb = XLSX.utils.table_to_book(document.getElementById("bnplTable"), { sheet: "BNPL Monthly" });
+        XLSX.writeFile(wb, `BNPL-Monthly-${getDisplayMonthLabel()}.xlsx`);
+      };
+      document.getElementById("exportJpgBtn").onclick = async () => {
+        if (!window.html2canvas) return;
+        const canvas = await html2canvas(document.getElementById("statementArea"), { scale: 2, backgroundColor: "#ffffff" });
+        const a = document.createElement("a");
+        a.download = `BNPL-Monthly-${getDisplayMonthLabel()}.jpg`;
+        a.href = canvas.toDataURL("image/jpeg", 0.95);
+        a.click();
+      };
+      document.getElementById("exportPdfBtn").onclick = async () => {
+        if (!window.html2canvas || !window.jspdf) return;
+        const canvas = await html2canvas(document.getElementById("statementArea"), { scale: 2, backgroundColor: "#ffffff" });
+        const pdf = new window.jspdf.jsPDF({ orientation: "landscape", unit: "mm", format: "a4", compress: true });
+        const m = 6, maxW = pdf.internal.pageSize.getWidth() - m * 2, maxH = pdf.internal.pageSize.getHeight() - m * 2;
+        const r = Math.min(maxW / canvas.width, maxH / canvas.height);
+        pdf.addImage(canvas.toDataURL("image/jpeg", 0.95), "JPEG", m + (maxW - canvas.width * r) / 2, m, canvas.width * r, canvas.height * r, undefined, "FAST");
+        pdf.save(`BNPL-Monthly-${getDisplayMonthLabel()}.pdf`);
+      };
+
+      buildDivisionGrid();
+      renderStatement();
+    })();
+  </script>
+</body>
+</html>
