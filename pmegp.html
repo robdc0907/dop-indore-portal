@@ -65,6 +65,7 @@
       font-size: 13px;
       font-weight: 700;
     }
+    .master-badge.ok { background: #dcfce7; color: #166534; border-color: #86efac; }
     .nav-filters {
       display: flex;
       justify-content: space-between;
@@ -112,13 +113,18 @@
     }
     .kpi .lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
     .kpi .val { font-size: 26px; font-weight: 800; margin-top: 4px; }
-    .kpi.alloted .val { color: var(--purple-dark); border-color: #c4b5fd; }
+    .kpi.alloted .val { color: var(--purple-dark); }
     .kpi.insp .val { color: var(--green); }
     .kpi.p13 .val { color: #dc2626; }
     .kpi.p4 .val { color: #ea580c; }
     .kpi.pend .val { color: #b91c1c; }
     .kpi.pct .val { color: #059669; }
 
+    .status-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
     .table-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 10px; }
     table.pmegp { width: 100%; border-collapse: collapse; font-size: 12.5px; }
     table.pmegp th, table.pmegp td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: center; }
@@ -165,8 +171,12 @@
           <button type="button" class="btn" id="clearInspBtn">Clear</button>
           <input type="file" id="masterFileInput" accept=".xlsx,.xls,.csv" hidden />
           <button type="button" class="btn" id="loadMasterBtn">Replace Master File</button>
+          <button type="button" class="btn" id="clearMasterCacheBtn">Reset Master</button>
         </div>
-        <div class="master-badge" id="masterBadge">Master Loading...</div>
+        <div class="master-badge" id="masterBadge">Master Pending — Upload Master Excel/CSV (26,810 Units)</div>
+      </div>
+      <div class="status-note" id="statusNote">
+        Tip: Agar Master abhi load nahi hai, to <strong>Choose File</strong> me <code>QC Summary</code> upload karne par wo automatically Master ki tarah load ho jayega.
       </div>
     </section>
 
@@ -231,14 +241,15 @@
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <script>
     (function () {
-      // Optional: Google Sheet published CSV for Master QC Summary (gid=0)
       const MASTER_CSV_URL =
         "https://docs.google.com/spreadsheets/d/e/2PACX-1vQ1VEZne_IV_KBN1QrDnbim3sB_kSKGyfe6uhrAZIEzR9TRpFg-3HtAXrzsjemHSPbj51BP5-KTD9wS/pub?gid=0&single=true&output=csv";
+      const STORAGE_KEY = "pmegp_master_units_v1";
 
-      let masterUnits = [];     // Deduplicated by APP_ID (keeps all valid units, no silent drop)
-      let inspectedMap = new Map(); // appId -> { inspBy, date, raw }
+      let masterUnits = [];
+      let inspectedMap = new Map();
       let activeView = "division";
       let rawMasterRowCount = 0;
+      let masterColCount = 0;
       let detectedIdCol = "APP_ID";
 
       function cleanId(v) {
@@ -251,7 +262,7 @@
         if (s.includes("2") || s.includes("second")) return "2nd";
         if (s.includes("3") || s.includes("third")) return "3rd";
         if (s.includes("4") || s.includes("fourth")) return "4th";
-        return "4th"; // Preserve unlabelled/other phase units inside total count
+        return "4th";
       }
 
       function normalizeDivision(v) {
@@ -262,8 +273,7 @@
 
       function normalizeRegion(v) {
         const s = String(v || "").trim().replace(/\s+/g, " ");
-        if (!s) return "UNMAPPED REGION";
-        return s.toUpperCase();
+        return s ? s.toUpperCase() : "UNMAPPED REGION";
       }
 
       function parseCSV(text) {
@@ -285,42 +295,61 @@
         return rows;
       }
 
-      function rowsToObjects(matrix) {
-        if (!matrix || matrix.length < 2) return [];
-        const headers = matrix[0].map((h) => String(h || "").trim());
-        return matrix.slice(1)
-          .filter((r) => r.some((c) => String(c == null ? "" : c).trim() !== ""))
+      function findHeaderRowIndex(matrix) {
+        const tokens = ["appid", "app_id", "unitid", "unit_id", "applicationid", "division", "region", "phase"];
+        for (let i = 0; i < Math.min(12, matrix.length); i++) {
+          const joined = (matrix[i] || []).join(" ").toLowerCase().replace(/[^a-z0-9_]/g, "");
+          if (tokens.some((t) => joined.includes(t))) return i;
+        }
+        return 0;
+      }
+
+      function matrixToObjects(matrix) {
+        if (!matrix || matrix.length < 2) return { objs: [], cols: 0 };
+        const hIdx = findHeaderRowIndex(matrix);
+        const headers = (matrix[hIdx] || []).map((h, i) => String(h || `COL_${i}`).trim());
+        const objs = matrix.slice(hIdx + 1)
+          .filter((r) => Array.isArray(r) && r.some((c) => String(c == null ? "" : c).trim() !== ""))
           .map((r) => {
             const obj = {};
             headers.forEach((h, i) => { obj[h] = r[i]; });
             return obj;
           });
+        return { objs, cols: headers.length };
       }
 
-      function findCol(obj, candidates) {
+      function findColMatch(obj, candidates) {
         const keys = Object.keys(obj);
         for (const c of candidates) {
-          const found = keys.find((k) => k.toLowerCase().replace(/[^a-z0-9]/g, "") === c.toLowerCase().replace(/[^a-z0-9]/g, ""));
-          if (found) return obj[found];
+          const normC = c.toLowerCase().replace(/[^a-z0-9]/g, "");
+          const exact = keys.find((k) => k.toLowerCase().replace(/[^a-z0-9]/g, "") === normC);
+          if (exact) return { key: exact, val: obj[exact] };
         }
-        return "";
+        for (const c of candidates) {
+          const normC = c.toLowerCase().replace(/[^a-z0-9]/g, "");
+          const partial = keys.find((k) => k.toLowerCase().replace(/[^a-z0-9]/g, "").includes(normC));
+          if (partial) return { key: partial, val: obj[partial] };
+        }
+        return { key: "", val: "" };
       }
 
-      function loadMasterFromObjects(objs, colCount) {
+      function loadMasterFromObjects(objs, colCount, saveCache = true) {
         rawMasterRowCount = objs.length;
+        masterColCount = colCount || Object.keys(objs[0] || {}).length;
         const map = new Map();
         detectedIdCol = "APP_ID";
 
         objs.forEach((row) => {
-          const rawId = findCol(row, ["APP_ID", "APPLICATION_ID", "UNIT_ID", "APPID", "ID"]);
-          const appId = cleanId(rawId);
+          const idMatch = findColMatch(row, ["APP_ID", "APPLICATION_ID", "UNIT_ID", "APPID", "APPLICATION_NO", "ID"]);
+          if (idMatch.key) detectedIdCol = idMatch.key;
+          const appId = cleanId(idMatch.val);
           if (!appId) return;
 
-          const div = normalizeDivision(findCol(row, ["Division", "DIV_NAME", "UNIT_LOC", "District"]));
-          const reg = normalizeRegion(findCol(row, ["Region", "REG_NAME"]));
-          const phase = normalizePhase(findCol(row, ["Phase", "PHASE_NO"]));
-          const inspDate = String(findCol(row, ["Inspection Date", "INSP_DATE", "Date"]) || "").trim();
-          const inspBy = String(findCol(row, ["Inspected By", "INSP_BY", "Enumerator", "Inspector"]) || "").trim();
+          const div = normalizeDivision(findColMatch(row, ["Division", "DIV_NAME", "UNIT_LOC", "District"]).val);
+          const reg = normalizeRegion(findColMatch(row, ["Region", "REG_NAME"]).val);
+          const phase = normalizePhase(findColMatch(row, ["Phase", "PHASE_NO"]).val);
+          const inspDate = String(findColMatch(row, ["Inspection Date", "INSP_DATE", "QC_DATE", "Date"]).val || "").trim();
+          const inspBy = String(findColMatch(row, ["Inspected By", "INSP_BY", "Enumerator", "Inspector", "QC_BY"]).val || "").trim();
 
           if (!map.has(appId)) {
             map.set(appId, {
@@ -343,8 +372,25 @@
         });
 
         masterUnits = Array.from(map.values());
-        document.getElementById("masterBadge").textContent =
-          `Master Loaded (${masterUnits.length} Units) (Rows: ${rawMasterRowCount}, Cols: ${colCount || Object.keys(objs[0] || {}).length}, Using: "${detectedIdCol}")`;
+        const badge = document.getElementById("masterBadge");
+        if (masterUnits.length > 0) {
+          badge.className = "master-badge ok";
+          badge.textContent = `Master Loaded (${masterUnits.length} Units) (Rows: ${rawMasterRowCount}, Cols: ${masterColCount}, Using: "${detectedIdCol}")`;
+          if (saveCache) {
+            try {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                units: masterUnits,
+                rawRows: rawMasterRowCount,
+                cols: masterColCount,
+                idCol: detectedIdCol
+              }));
+            } catch (_) {}
+          }
+        } else {
+          badge.className = "master-badge";
+          badge.textContent = `Master Pending — 0 valid IDs found (Rows: ${rawMasterRowCount}, Cols: ${masterColCount})`;
+        }
+
         populateFilters();
         render();
       }
@@ -352,12 +398,14 @@
       function loadInspectionObjects(objs) {
         inspectedMap = new Map();
         objs.forEach((row) => {
-          const id = cleanId(findCol(row, ["APP_ID", "APPLICATION_ID", "UNIT_ID", "APPID", "ID"]));
+          const id = cleanId(findColMatch(row, ["APP_ID", "APPLICATION_ID", "UNIT_ID", "APPID", "APPLICATION_NO", "ID"]).val);
           if (!id) return;
-          const inspBy = String(findCol(row, ["INSP_BY", "Inspected By", "Inspector", "Enumerator", "QC_BY"]) || "QC Official").trim();
-          const date = String(findCol(row, ["Inspection Date", "INSP_DATE", "Date", "QC_DATE"]) || "").trim();
+          const inspBy = String(findColMatch(row, ["INSP_BY", "Inspected By", "Inspector", "Enumerator", "QC_BY"]).val || "QC Official").trim();
+          const date = String(findColMatch(row, ["Inspection Date", "INSP_DATE", "QC_DATE", "Date"]).val || "").trim();
           inspectedMap.set(id, { inspBy, date });
         });
+        document.getElementById("statusNote").textContent =
+          `Inspection file loaded: ${inspectedMap.size} unique IDs matched against ${masterUnits.length} master units.`;
         render();
       }
 
@@ -367,9 +415,9 @@
         const sehoreSel = document.getElementById("sehoreFilter").value;
 
         return masterUnits.filter((u) => {
-          const isInsp = u.inspected || inspectedMap.has(u.appId);
-          u._isInsp = isInsp;
-          u._inspMeta = inspectedMap.get(u.appId) || { inspBy: u.inspBy || "QC Official", date: u.inspDate || "" };
+          const meta = inspectedMap.get(u.appId);
+          u._isInsp = Boolean(u.inspected || meta);
+          u._inspMeta = meta || { inspBy: u.inspBy || "QC Official", date: u.inspDate || "" };
 
           if (sehoreSel === "WITHOUT" && u.division.includes("SEHORE")) return false;
           if (regSel !== "ALL" && u.region !== regSel) return false;
@@ -396,17 +444,12 @@
 
       function aggregateDivisions(units) {
         const map = new Map();
-        units.forEach((u, idx) => {
+        units.forEach((u) => {
           const key = `${u.division}||${u.region}`;
           if (!map.has(key)) {
             map.set(key, {
-              sno: 0,
-              division: u.division,
-              region: u.region,
-              p1a: 0, p1i: 0,
-              p2a: 0, p2i: 0,
-              p3a: 0, p3i: 0,
-              p4a: 0, p4i: 0,
+              sno: 0, division: u.division, region: u.region,
+              p1a: 0, p1i: 0, p2a: 0, p2i: 0, p3a: 0, p3i: 0, p4a: 0, p4i: 0,
               units: []
             });
           }
@@ -419,10 +462,7 @@
         });
 
         let list = Array.from(map.values()).map((g) => {
-          g.p1p = g.p1a - g.p1i;
-          g.p2p = g.p2a - g.p2i;
-          g.p3p = g.p3a - g.p3i;
-          g.p4p = g.p4a - g.p4i;
+          g.p1p = g.p1a - g.p1i; g.p2p = g.p2a - g.p2i; g.p3p = g.p3a - g.p3i; g.p4p = g.p4a - g.p4i;
           g.totA = g.p1a + g.p2a + g.p3a + g.p4a;
           g.totI = g.p1i + g.p2i + g.p3i + g.p4i;
           g.p13 = g.p1p + g.p2p + g.p3p;
@@ -474,8 +514,8 @@
           });
           const entries = Array.from(byInsp.entries()).sort((a, b) => b[1] - a[1]);
           wrap.innerHTML = `<table class="pmegp" id="pmegpTable"><thead><tr><th>S.No.</th><th class="left">Inspected By</th><th>Inspected Units</th></tr></thead><tbody>` +
-            entries.map(([n, c], i) => `<tr><td>${i + 1}</td><td class="left">${n}</td><td class="num-green">${c}</td></tr>`).join("") +
-            `</tbody></table>`;
+            (entries.map(([n, c], i) => `<tr><td>${i + 1}</td><td class="left">${n}</td><td class="num-green">${c}</td></tr>`).join("") ||
+            `<tr><td colspan="3">No inspected units found</td></tr>`) + `</tbody></table>`;
           return;
         }
 
@@ -487,8 +527,8 @@
           });
           const entries = Array.from(byMonth.entries()).sort((a, b) => a[0].localeCompare(b[0]));
           wrap.innerHTML = `<table class="pmegp" id="pmegpTable"><thead><tr><th>S.No.</th><th class="left">Month</th><th>Inspected Units</th></tr></thead><tbody>` +
-            entries.map(([m, c], i) => `<tr><td>${i + 1}</td><td class="left">${m}</td><td class="num-green">${c}</td></tr>`).join("") +
-            `</tbody></table>`;
+            (entries.map(([m, c], i) => `<tr><td>${i + 1}</td><td class="left">${m}</td><td class="num-green">${c}</td></tr>`).join("") ||
+            `<tr><td colspan="3">No monthly records found</td></tr>`) + `</tbody></table>`;
           return;
         }
 
@@ -534,16 +574,11 @@
               </tr>
             </thead>
             <tbody>
-              ${bodyHtml}
+              ${bodyHtml || '<tr><td colspan="21" style="padding:18px;">Upload Master Excel/CSV (or QC Summary) to view report.</td></tr>'}
               <tr class="total-row">
                 <td colspan="3" class="left">Grand Total</td>
                 <td colspan="12">-</td>
-                <td>${sumA}</td>
-                <td>${sumI}</td>
-                <td>${sumP13}</td>
-                <td>${sumP4}</td>
-                <td>${sumP}</td>
-                <td>${overallPct}%</td>
+                <td>${sumA}</td><td>${sumI}</td><td>${sumP13}</td><td>${sumP4}</td><td>${sumP}</td><td>${overallPct}%</td>
               </tr>
             </tbody>
           </table>
@@ -566,51 +601,86 @@
       async function parseFile(file) {
         const name = file.name.toLowerCase();
         if (name.endsWith(".csv")) {
-          const matrix = parseCSV(await file.text());
-          return { objs: rowsToObjects(matrix), cols: (matrix[0] || []).length };
+          return matrixToObjects(parseCSV(await file.text()));
         }
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: "array" });
         const ws = wb.Sheets[wb.SheetNames[0]];
-        const matrix = XLSX.utils.sheet_to_json(ws, { header: 1 });
-        return { objs: rowsToObjects(matrix), cols: (matrix[0] || []).length };
+        return matrixToObjects(XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" }));
+      }
+
+      function restoreCachedMaster() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.units) && parsed.units.length > 0) {
+            masterUnits = parsed.units;
+            rawMasterRowCount = parsed.rawRows || masterUnits.length;
+            masterColCount = parsed.cols || 11;
+            detectedIdCol = parsed.idCol || "APP_ID";
+            const badge = document.getElementById("masterBadge");
+            badge.className = "master-badge ok";
+            badge.textContent = `Master Loaded (${masterUnits.length} Units) (Rows: ${rawMasterRowCount}, Cols: ${masterColCount}, Using: "${detectedIdCol}")`;
+            populateFilters();
+            render();
+            return true;
+          }
+        } catch (_) {}
+        return false;
       }
 
       async function tryFetchMasterCsv() {
+        if (restoreCachedMaster()) return;
         try {
           const res = await fetch(MASTER_CSV_URL + "&t=" + Date.now(), { cache: "no-store" });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const matrix = parseCSV(await res.text());
-          const objs = rowsToObjects(matrix);
-          if (objs.length) {
-            loadMasterFromObjects(objs, (matrix[0] || []).length);
-            return;
+          if (res.ok) {
+            const { objs, cols } = matrixToObjects(parseCSV(await res.text()));
+            if (objs.length) {
+              loadMasterFromObjects(objs, cols, true);
+              return;
+            }
           }
         } catch (_) {}
-        document.getElementById("masterBadge").textContent =
-          "Master Pending — Upload Master Excel/CSV (26,810 Units)";
         render();
       }
 
       document.getElementById("chooseInspBtn").onclick = () => document.getElementById("inspFileInput").click();
       document.getElementById("loadMasterBtn").onclick = () => document.getElementById("masterFileInput").click();
+      document.getElementById("clearMasterCacheBtn").onclick = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        masterUnits = [];
+        inspectedMap = new Map();
+        const badge = document.getElementById("masterBadge");
+        badge.className = "master-badge";
+        badge.textContent = "Master Pending — Upload Master Excel/CSV (26,810 Units)";
+        render();
+      };
       document.getElementById("clearInspBtn").onclick = () => {
         inspectedMap = new Map();
         document.getElementById("inspFileName").textContent = "No file chosen";
+        document.getElementById("inspFileInput").value = "";
         render();
       };
       document.getElementById("inspFileInput").onchange = async (e) => {
         const f = e.target.files[0];
         if (!f) return;
         document.getElementById("inspFileName").textContent = f.name;
-        const { objs } = await parseFile(f);
-        loadInspectionObjects(objs);
+        const { objs, cols } = await parseFile(f);
+        // If Master is not loaded yet, load uploaded QC Summary as Master so report isn't blank
+        if (masterUnits.length === 0) {
+          loadMasterFromObjects(objs, cols, true);
+          document.getElementById("statusNote").textContent =
+            `Master was pending, so "${f.name}" has been loaded as Master (${masterUnits.length} units).`;
+        } else {
+          loadInspectionObjects(objs);
+        }
       };
       document.getElementById("masterFileInput").onchange = async (e) => {
         const f = e.target.files[0];
         if (!f) return;
         const { objs, cols } = await parseFile(f);
-        loadMasterFromObjects(objs, cols);
+        loadMasterFromObjects(objs, cols, true);
       };
 
       document.querySelectorAll("#viewTabs .tab-btn").forEach((btn) => {
