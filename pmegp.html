@@ -121,7 +121,7 @@
     .kpi.pend .val { color: #b91c1c; }
     .kpi.pct .val { color: #059669; }
 
-    .status-note { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+    .status-note { font-size: 12.5px; color: #475569; margin-top: 8px; }
     .table-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 10px; }
     table.pmegp { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1120px; }
     table.pmegp th, table.pmegp td { border: 1px solid #cbd5e1; padding: 7px 8px; text-align: center; }
@@ -152,14 +152,8 @@
       max-height: 85vh; overflow: auto; padding: 18px;
     }
     .sr-only-file {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0,0,0,0);
-      border: 0;
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); border: 0;
     }
     @media (max-width: 1100px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
   </style>
@@ -184,7 +178,7 @@
         <div class="master-badge" id="masterBadge">Master Pending — Upload Master Excel/CSV (26,810 Units)</div>
       </div>
       <div class="status-note" id="statusNote">
-        Step 1: <strong>Replace Master File</strong> se Master Allotted Excel/CSV upload karein. Step 2: <strong>Choose File</strong> se QC Summary/Inspection file upload karein.
+        <strong>Replace Master File</strong> se Master Allotted file upload karein (ek baar save hogi), phir <strong>Choose File</strong> se QC Summary upload karein.
       </div>
     </section>
 
@@ -230,34 +224,7 @@
         <div class="kpi pct"><div class="lbl">% Inspected Overall</div><div class="val" id="kpiPct">0.0%</div></div>
       </div>
 
-      <div class="table-wrap" id="reportTableWrap">
-        <table class="pmegp" id="pmegpTable">
-          <thead>
-            <tr>
-              <th rowspan="2">S.No.</th>
-              <th rowspan="2" class="left">Name of Division</th>
-              <th rowspan="2">Region</th>
-              <th colspan="3" class="ph-1">1st Phase</th>
-              <th colspan="3" class="ph-2">2nd Phase</th>
-              <th colspan="3" class="ph-3">3rd Phase</th>
-              <th colspan="3" class="ph-4">4th Phase</th>
-              <th colspan="5" class="ph-sum">Overall Summary</th>
-              <th rowspan="2" class="ph-pct">% Inspected Overall</th>
-            </tr>
-            <tr>
-              <th class="ph-1">Alloted</th><th class="ph-1">Inspected</th><th class="ph-1">Pending</th>
-              <th class="ph-2">Alloted</th><th class="ph-2">Inspected</th><th class="ph-2">Pending</th>
-              <th class="ph-3">Alloted</th><th class="ph-3">Inspected</th><th class="ph-3">Pending</th>
-              <th class="ph-4">Alloted</th><th class="ph-4">Inspected</th><th class="ph-4">Pending</th>
-              <th class="ph-sum">Total Alloted</th><th class="ph-sum">Total Inspected</th>
-              <th class="ph-sum">Pending (1st+2nd+3rd)</th><th class="ph-sum">Pending in 4th</th><th class="ph-sum">Total Pending</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td colspan="21" style="padding:18px;">Upload Master Excel/CSV ya QC Summary file upload karein.</td></tr>
-          </tbody>
-        </table>
-      </div>
+      <div class="table-wrap" id="reportTableWrap"></div>
     </section>
   </div>
 
@@ -276,7 +243,7 @@
   <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
   <script>
     (function () {
-      const STORAGE_KEY = "pmegp_master_units_v3";
+      const STORAGE_KEY = "pmegp_master_v4";
 
       const DIVISION_REGION = {
         "INDORE": "INDORE", "INDORE MOFFUSIL": "INDORE", "DEWAS": "INDORE", "DHAR": "INDORE",
@@ -286,15 +253,16 @@
         "BHOPAL": "BHOPAL", "CHHINDWARA": "BHOPAL", "GUNA": "BHOPAL", "HOSHANGABAD": "BHOPAL",
         "NARMADAPURAM": "BHOPAL", "ITARSI": "BHOPAL", "RAISEN": "BHOPAL", "RAJGARH": "BHOPAL",
         "SEHORE": "BHOPAL", "VIDISHA": "BHOPAL", "BETUL": "BHOPAL", "HARDA": "BHOPAL",
-        "JABALPUR": "JABALPUR", "BALAGHAT": "JABALPUR", "CHHATARPUR": "JABALPUR", "DAMOH": "JABALPUR",
-        "KATNI": "JABALPUR", "MANDLA": "JABALPUR", "PANNA": "JABALPUR", "REWA": "JABALPUR",
-        "SAGAR": "JABALPUR", "SATNA": "JABALPUR", "SEONI": "JABALPUR", "SHAHDOL": "JABALPUR", "SIDHI": "JABALPUR",
+        "JABALPUR": "JABALPUR", "ANUPPUR": "JABALPUR", "BALAGHAT": "JABALPUR", "CHHATARPUR": "JABALPUR",
+        "DAMOH": "JABALPUR", "KATNI": "JABALPUR", "MANDLA": "JABALPUR", "PANNA": "JABALPUR",
+        "REWA": "JABALPUR", "SAGAR": "JABALPUR", "SATNA": "JABALPUR", "SEONI": "JABALPUR",
+        "SHAHDOL": "JABALPUR", "SIDHI": "JABALPUR",
         "GWALIOR": "GWALIOR", "BHIND": "GWALIOR", "DATIA": "GWALIOR", "MORENA": "GWALIOR", "SHIVPURI": "GWALIOR"
       };
 
       let masterUnits = [];
-      let qcOnlyUnits = [];
-      let hasMasterFile = false;
+      let masterSummaryRows = null; // When an aggregated division-phase master sheet is uploaded
+      let qcUnits = [];
       let inspectedMap = new Map();
       let activeView = "division";
 
@@ -302,16 +270,18 @@
         return String(v == null ? "" : v).trim().toUpperCase().replace(/\s+/g, "");
       }
 
+      function toNum(v) {
+        const n = Number(String(v == null ? "0" : v).replace(/[,\s]/g, ""));
+        return Number.isFinite(n) ? n : 0;
+      }
+
       function normalizePhase(v) {
-        const s = String(v == null ? "" : v).toLowerCase().trim();
+        const s = String(v == null ? "" : v).toLowerCase().replace(/[^a-z0-9]/g, "");
         if (!s) return "4th";
-        if (s === "1" || s === "i" || s.includes("1st") || s.includes("first") || s.includes("phase1") || s.includes("phase 1")) return "1st";
-        if (s === "2" || s === "ii" || s.includes("2nd") || s.includes("second") || s.includes("phase2") || s.includes("phase 2")) return "2nd";
-        if (s === "3" || s === "iii" || s.includes("3rd") || s.includes("third") || s.includes("phase3") || s.includes("phase 3")) return "3rd";
-        if (s === "4" || s === "iv" || s.includes("4th") || s.includes("fourth") || s.includes("phase4") || s.includes("phase 4")) return "4th";
-        if (s.includes("1")) return "1st";
-        if (s.includes("2")) return "2nd";
-        if (s.includes("3")) return "3rd";
+        if (s === "1" || s === "i" || s.includes("1st") || s.includes("first") || s.includes("phase1") || s.includes("p1")) return "1st";
+        if (s === "2" || s === "ii" || s.includes("2nd") || s.includes("second") || s.includes("phase2") || s.includes("p2")) return "2nd";
+        if (s === "3" || s === "iii" || s.includes("3rd") || s.includes("third") || s.includes("phase3") || s.includes("p3")) return "3rd";
+        if (s === "4" || s === "iv" || s.includes("4th") || s.includes("fourth") || s.includes("phase4") || s.includes("p4")) return "4th";
         return "4th";
       }
 
@@ -323,7 +293,7 @@
 
       function normalizeRegion(v, div) {
         const s = String(v == null ? "" : v).trim().replace(/\s+/g, " ").toUpperCase();
-        if (s && s !== "UNMAPPED REGION") return s;
+        if (s && s !== "UNMAPPED REGION" && s !== "MP CIRCLE") return s;
         const dKey = normalizeDivision(div).replace(/\s+/g, "");
         return DIVISION_REGION[div] || DIVISION_REGION[dKey] || "MP CIRCLE";
       }
@@ -348,7 +318,7 @@
       }
 
       function findHeaderRowIndex(matrix) {
-        const tokens = ["appid", "app_id", "unitid", "unit_id", "applicationid", "division", "region", "phase"];
+        const tokens = ["appid", "app_id", "unitid", "unit_id", "applicationid", "division", "nameofdivision", "phase"];
         for (let i = 0; i < Math.min(12, matrix.length); i++) {
           const joined = (matrix[i] || []).join(" ").toLowerCase().replace(/[^a-z0-9_]/g, "");
           if (tokens.some((t) => joined.includes(t))) return i;
@@ -385,102 +355,164 @@
         return { key: "", val: "" };
       }
 
-      function parseUnitRecords(objs) {
-        const map = new Map();
-        let idCol = "APP_ID";
-        objs.forEach((row) => {
-          const idMatch = findColMatch(row, ["APP_ID", "APPLICATION_ID", "UNIT_ID", "Unit Id", "APPID", "APPLICATION_NO", "ID"]);
-          if (idMatch.key) idCol = idMatch.key;
-          const appId = cleanId(idMatch.val);
-          if (!appId) return;
-
-          const div = normalizeDivision(findColMatch(row, ["Division", "DIV_NAME", "UNIT_LOC", "District"]).val);
-          const reg = normalizeRegion(findColMatch(row, ["Region", "REG_NAME"]).val, div);
-          const phase = normalizePhase(findColMatch(row, ["Phase", "PHASE_NO", "PHASE_NAME", "Stage"]).val);
-          const inspDate = String(findColMatch(row, ["Inspection Date", "INSP_DATE", "QC_DATE", "Date"]).val || "").trim();
-          const inspBy = String(findColMatch(row, ["Inspected By", "INSP_BY", "Enumerator", "Inspector", "QC_BY"]).val || "").trim();
-
-          if (!map.has(appId)) {
-            map.set(appId, { appId, division: div, region: reg, phase, inspDate, inspBy, hasFileInsp: Boolean(inspDate || inspBy) });
-          } else {
-            const ex = map.get(appId);
-            if (inspDate || inspBy) {
-              ex.hasFileInsp = true;
-              ex.inspDate = ex.inspDate || inspDate;
-              ex.inspBy = ex.inspBy || inspBy;
-            }
-          }
-        });
-        return { units: Array.from(map.values()), idCol };
-      }
-
       async function parseFile(file) {
-        if (!window.XLSX && !file.name.toLowerCase().endsWith(".csv")) {
-          throw new Error("Excel library (SheetJS) load nahi hui. Internet check karein ya CSV upload karein.");
-        }
         const name = file.name.toLowerCase();
         if (name.endsWith(".csv")) return matrixToObjects(parseCSV(await file.text()));
+        if (!window.XLSX) throw new Error("XLSX library not loaded.");
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: "array" });
         const ws = wb.Sheets[wb.SheetNames[0]];
         return matrixToObjects(XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" }));
       }
 
-      function setStatus(msg, isError) {
+      function setStatus(msg, isErr) {
         const el = document.getElementById("statusNote");
-        el.style.color = isError ? "#b91c1c" : "#475569";
+        el.style.color = isErr ? "#b91c1c" : "#475569";
         el.innerHTML = msg;
       }
 
+      function updateBadge() {
+        const badge = document.getElementById("masterBadge");
+        if (masterUnits.length > 0) {
+          badge.className = "master-badge ok";
+          badge.textContent = `Master Loaded (${masterUnits.length.toLocaleString("en-IN")} Units)`;
+        } else if (masterSummaryRows && masterSummaryRows.length > 0) {
+          const sumA = masterSummaryRows.reduce((s, r) => s + r.p1a + r.p2a + r.p3a + r.p4a, 0);
+          badge.className = "master-badge ok";
+          badge.textContent = `Master Summary Loaded (${sumA.toLocaleString("en-IN")} Units)`;
+        } else if (qcUnits.length > 0) {
+          badge.className = "master-badge";
+          badge.textContent = `QC Only (${qcUnits.length.toLocaleString("en-IN")}) — Master Pending (26,810 Units)`;
+        } else {
+          badge.className = "master-badge";
+          badge.textContent = "Master Pending — Upload Master Excel/CSV (26,810 Units)";
+        }
+      }
+
+      function parseRowLevelUnits(objs) {
+        const map = new Map();
+        let idCol = "APP_ID";
+        objs.forEach((row) => {
+          const m = findColMatch(row, ["APP_ID", "APPLICATION_ID", "UNIT_ID", "Unit Id", "APPID", "APPLICATION_NO", "ID"]);
+          if (m.key) idCol = m.key;
+          const appId = cleanId(m.val);
+          if (!appId) return;
+          const div = normalizeDivision(findColMatch(row, ["Division", "DIV_NAME", "UNIT_LOC", "District"]).val);
+          const reg = normalizeRegion(findColMatch(row, ["Region", "REG_NAME"]).val, div);
+          const phase = normalizePhase(findColMatch(row, ["Phase", "PHASE_NO", "PHASE_NAME", "Stage"]).val);
+          const inspDate = String(findColMatch(row, ["Inspection Date", "INSP_DATE", "QC_DATE", "Date"]).val || "").trim();
+          const inspBy = String(findColMatch(row, ["Inspected By", "INSP_BY", "Enumerator", "Inspector", "QC_BY"]).val || "").trim();
+          if (!map.has(appId)) {
+            map.set(appId, { appId, division: div, region: reg, phase, inspDate, inspBy, hasFileInsp: Boolean(inspDate || inspBy) });
+          }
+        });
+        return { units: Array.from(map.values()), idCol };
+      }
+
+      function tryParseSummaryMaster(objs) {
+        if (!objs.length) return null;
+        const sample = objs[0];
+        const hasPhaseAlloted = findColMatch(sample, ["1st Alloted", "Phase 1 Alloted", "P1 Alloted", "Total Alloted"]).key;
+        if (!hasPhaseAlloted) return null;
+        return objs.map((r) => {
+          const div = normalizeDivision(findColMatch(r, ["Name of Division", "Division", "DIV_NAME"]).val);
+          const reg = normalizeRegion(findColMatch(r, ["Region", "REG_NAME"]).val, div);
+          return {
+            division: div, region: reg,
+            p1a: toNum(findColMatch(r, ["1st Alloted", "Phase 1 Alloted", "P1 Alloted"]).val),
+            p2a: toNum(findColMatch(r, ["2nd Alloted", "Phase 2 Alloted", "P2 Alloted"]).val),
+            p3a: toNum(findColMatch(r, ["3rd Alloted", "Phase 3 Alloted", "P3 Alloted"]).val),
+            p4a: toNum(findColMatch(r, ["4th Alloted", "Phase 4 Alloted", "P4 Alloted"]).val)
+          };
+        }).filter((r) => r.division && !r.division.includes("GRAND TOTAL"));
+      }
+
       function populateFilters() {
-        const base = hasMasterFile ? masterUnits : qcOnlyUnits;
-        const regions = Array.from(new Set(base.map((u) => u.region))).sort();
-        const divs = Array.from(new Set(base.map((u) => u.division))).sort();
+        const divs = new Set();
+        const regs = new Set();
+        if (masterUnits.length) {
+          masterUnits.forEach((u) => { divs.add(u.division); regs.add(u.region); });
+        } else if (masterSummaryRows) {
+          masterSummaryRows.forEach((r) => { divs.add(r.division); regs.add(r.region); });
+        } else {
+          qcUnits.forEach((u) => { divs.add(u.division); regs.add(u.region); });
+        }
         const rSel = document.getElementById("regionFilter");
         const dSel = document.getElementById("divisionFilter");
         const prevR = rSel.value, prevD = dSel.value;
-
-        rSel.innerHTML = '<option value="ALL">All Regions</option>' + regions.map((r) => `<option value="${r}">${r}</option>`).join("");
-        dSel.innerHTML = '<option value="ALL">All Divisions</option>' + divs.map((d) => `<option value="${d}">${d}</option>`).join("");
-        if (regions.includes(prevR)) rSel.value = prevR;
-        if (divs.includes(prevD)) dSel.value = prevD;
+        rSel.innerHTML = '<option value="ALL">All Regions</option>' + Array.from(regs).sort().map((r) => `<option value="${r}">${r}</option>`).join("");
+        dSel.innerHTML = '<option value="ALL">All Divisions</option>' + Array.from(divs).sort().map((d) => `<option value="${d}">${d}</option>`).join("");
+        if (regs.has(prevR)) rSel.value = prevR;
+        if (divs.has(prevD)) dSel.value = prevD;
       }
 
-      function getActiveUnits() {
-        const base = hasMasterFile ? masterUnits : qcOnlyUnits;
+      function buildRows() {
         const regSel = document.getElementById("regionFilter").value;
         const divSel = document.getElementById("divisionFilter").value;
         const sehoreSel = document.getElementById("sehoreFilter").value;
-
-        return base.filter((u) => {
-          const meta = inspectedMap.get(u.appId);
-          u._isInsp = hasMasterFile ? Boolean(u.hasFileInsp || meta) : true;
-          u._inspMeta = meta || { inspBy: u.inspBy || "QC Official", date: u.inspDate || "" };
-
-          if (sehoreSel === "WITHOUT" && u.division.includes("SEHORE")) return false;
-          if (regSel !== "ALL" && u.region !== regSel) return false;
-          if (divSel !== "ALL" && u.division !== divSel) return false;
-          return true;
-        });
-      }
-
-      function aggregateDivisions(units) {
         const map = new Map();
-        units.forEach((u) => {
-          const key = `${u.division}||${u.region}`;
-          if (!map.has(key)) {
-            map.set(key, { sno: 0, division: u.division, region: u.region, p1a: 0, p1i: 0, p2a: 0, p2i: 0, p3a: 0, p3i: 0, p4a: 0, p4i: 0, units: [] });
-          }
-          const g = map.get(key);
-          g.units.push(u);
-          if (u.phase === "1st") { g.p1a++; if (u._isInsp) g.p1i++; }
-          else if (u.phase === "2nd") { g.p2a++; if (u._isInsp) g.p2i++; }
-          else if (u.phase === "3rd") { g.p3a++; if (u._isInsp) g.p3i++; }
-          else { g.p4a++; if (u._isInsp) g.p4i++; }
-        });
 
-        let list = Array.from(map.values()).map((g) => {
-          g.p1p = g.p1a - g.p1i; g.p2p = g.p2a - g.p2i; g.p3p = g.p3a - g.p3i; g.p4p = g.p4a - g.p4i;
+        const allow = (div, reg) => {
+          if (sehoreSel === "WITHOUT" && div.includes("SEHORE")) return false;
+          if (regSel !== "ALL" && reg !== regSel) return false;
+          if (divSel !== "ALL" && div !== divSel) return false;
+          return true;
+        };
+
+        if (masterUnits.length > 0) {
+          masterUnits.forEach((u) => {
+            if (!allow(u.division, u.region)) return;
+            const key = `${u.division}||${u.region}`;
+            if (!map.has(key)) map.set(key, { division: u.division, region: u.region, p1a:0,p1i:0,p2a:0,p2i:0,p3a:0,p3i:0,p4a:0,p4i:0, units:[] });
+            const g = map.get(key);
+            const meta = inspectedMap.get(u.appId);
+            const isInsp = Boolean(u.hasFileInsp || meta);
+            u._isInsp = isInsp;
+            u._inspMeta = meta || { inspBy: u.inspBy || "QC Official", date: u.inspDate || "" };
+            g.units.push(u);
+            if (u.phase === "1st") { g.p1a++; if (isInsp) g.p1i++; }
+            else if (u.phase === "2nd") { g.p2a++; if (isInsp) g.p2i++; }
+            else if (u.phase === "3rd") { g.p3a++; if (isInsp) g.p3i++; }
+            else { g.p4a++; if (isInsp) g.p4i++; }
+          });
+        } else if (masterSummaryRows) {
+          masterSummaryRows.forEach((r) => {
+            if (!allow(r.division, r.region)) return;
+            map.set(`${r.division}||${r.region}`, { ...r, p1i:0, p2i:0, p3i:0, p4i:0, units:[] });
+          });
+          qcUnits.forEach((u) => {
+            if (!allow(u.division, u.region)) return;
+            const key = `${u.division}||${u.region}`;
+            if (!map.has(key)) map.set(key, { division: u.division, region: u.region, p1a:0,p1i:0,p2a:0,p2i:0,p3a:0,p3i:0,p4a:0,p4i:0, units:[] });
+            const g = map.get(key);
+            g.units.push(u);
+            if (u.phase === "1st") g.p1i++;
+            else if (u.phase === "2nd") g.p2i++;
+            else if (u.phase === "3rd") g.p3i++;
+            else g.p4i++;
+          });
+        } else {
+          // QC Only preview: counts inspected per phase, does NOT fake 100% pending=0
+          qcUnits.forEach((u) => {
+            if (!allow(u.division, u.region)) return;
+            const key = `${u.division}||${u.region}`;
+            if (!map.has(key)) map.set(key, { division: u.division, region: u.region, p1a:0,p1i:0,p2a:0,p2i:0,p3a:0,p3i:0,p4a:0,p4i:0, units:[] });
+            const g = map.get(key);
+            u._isInsp = true;
+            u._inspMeta = { inspBy: u.inspBy || "QC Official", date: u.inspDate || "" };
+            g.units.push(u);
+            if (u.phase === "1st") { g.p1a++; g.p1i++; }
+            else if (u.phase === "2nd") { g.p2a++; g.p2i++; }
+            else if (u.phase === "3rd") { g.p3a++; g.p3i++; }
+            else { g.p4a++; g.p4i++; }
+          });
+        }
+
+        let rows = Array.from(map.values()).map((g) => {
+          g.p1p = Math.max(0, g.p1a - g.p1i);
+          g.p2p = Math.max(0, g.p2a - g.p2i);
+          g.p3p = Math.max(0, g.p3a - g.p3i);
+          g.p4p = Math.max(0, g.p4a - g.p4i);
           g.totA = g.p1a + g.p2a + g.p3a + g.p4a;
           g.totI = g.p1i + g.p2i + g.p3i + g.p4i;
           g.p13 = g.p1p + g.p2p + g.p3p;
@@ -490,51 +522,71 @@
         });
 
         if (document.getElementById("hideZeroChk").checked) {
-          list = list.filter((g) => !(g.totA === 0 && g.totI === 0 && g.totP === 0));
+          rows = rows.filter((g) => !(g.totA === 0 && g.totI === 0 && g.totP === 0));
         }
 
         if (activeView === "bottom15") {
-          list.sort((a, b) => a.pct - b.pct || b.totP - a.totP);
-          list = list.slice(0, 15);
+          rows.sort((a, b) => a.pct - b.pct || b.totP - a.totP);
+          rows = rows.slice(0, 15);
         } else if (activeView === "pmg2" || activeView === "pmg3") {
-          list.sort((a, b) => b.totP - a.totP);
+          rows.sort((a, b) => b.totP - a.totP);
         } else {
-          list.sort((a, b) => a.division.localeCompare(b.division));
+          rows.sort((a, b) => a.division.localeCompare(b.division));
         }
-        list.forEach((g, i) => { g.sno = i + 1; });
-        return list;
+        rows.forEach((g, i) => { g.sno = i + 1; });
+        return rows;
       }
 
       function render() {
-        const units = getActiveUnits();
-        const rows = aggregateDivisions(units);
+        const rows = buildRows();
         let sumA = 0, sumI = 0, sumP13 = 0, sumP4 = 0, sumP = 0;
         rows.forEach((r) => { sumA += r.totA; sumI += r.totI; sumP13 += r.p13; sumP4 += r.p4p; sumP += r.totP; });
-        const overallPct = sumA ? ((sumI / sumA) * 100).toFixed(1) : "0.0";
+        const hasMaster = masterUnits.length > 0 || Boolean(masterSummaryRows);
+        const overallPct = hasMaster && sumA ? ((sumI / sumA) * 100).toFixed(1) : (qcUnits.length ? "QC Only" : "0.0%");
 
-        document.getElementById("kpiAlloted").textContent = sumA.toLocaleString("en-IN");
+        document.getElementById("kpiAlloted").textContent = hasMaster ? sumA.toLocaleString("en-IN") : "0";
         document.getElementById("kpiInsp").textContent = sumI.toLocaleString("en-IN");
-        document.getElementById("kpiP13").textContent = sumP13.toLocaleString("en-IN");
-        document.getElementById("kpiP4").textContent = sumP4.toLocaleString("en-IN");
-        document.getElementById("kpiPend").textContent = sumP.toLocaleString("en-IN");
-        document.getElementById("kpiPct").textContent = overallPct + "%";
+        document.getElementById("kpiP13").textContent = hasMaster ? sumP13.toLocaleString("en-IN") : "0";
+        document.getElementById("kpiP4").textContent = hasMaster ? sumP4.toLocaleString("en-IN") : "0";
+        document.getElementById("kpiPend").textContent = hasMaster ? sumP.toLocaleString("en-IN") : "0";
+        document.getElementById("kpiPct").textContent = hasMaster ? (overallPct + "%") : "QC Only";
 
         const wrap = document.getElementById("reportTableWrap");
+        if (activeView === "inspector") {
+          const byInsp = new Map();
+          qcUnits.forEach((u) => { const n = u.inspBy || "QC Official"; byInsp.set(n, (byInsp.get(n) || 0) + 1); });
+          const entries = Array.from(byInsp.entries()).sort((a, b) => b[1] - a[1]);
+          wrap.innerHTML = `<table class="pmegp" id="pmegpTable"><thead><tr><th>S.No.</th><th class="left">Inspected By</th><th>Inspected Units</th></tr></thead><tbody>` +
+            (entries.map(([n, c], i) => `<tr><td>${i + 1}</td><td class="left">${n}</td><td class="num-green">${c}</td></tr>`).join("") ||
+            `<tr><td colspan="3">Upload QC Summary file to view inspector counts</td></tr>`) + `</tbody></table>`;
+          return;
+        }
+
+        if (activeView === "month") {
+          const byMonth = new Map();
+          qcUnits.forEach((u) => { const m = (u.inspDate || "Unspecified").slice(0, 7); byMonth.set(m, (byMonth.get(m) || 0) + 1); });
+          const entries = Array.from(byMonth.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+          wrap.innerHTML = `<table class="pmegp" id="pmegpTable"><thead><tr><th>S.No.</th><th class="left">Month</th><th>Inspected Units</th></tr></thead><tbody>` +
+            (entries.map(([m, c], i) => `<tr><td>${i + 1}</td><td class="left">${m}</td><td class="num-green">${c}</td></tr>`).join("") ||
+            `<tr><td colspan="3">No monthly records found</td></tr>`) + `</tbody></table>`;
+          return;
+        }
+
         const bodyHtml = rows.map((r) => `
           <tr>
             <td>${r.sno}</td>
             <td class="left"><button type="button" class="link-btn div-open" data-div="${r.division}">${r.division}</button></td>
             <td>${r.region}</td>
-            <td>${r.p1a}</td><td class="num-green">${r.p1i}</td><td class="${r.p1p ? "cell-pend" : "num-red"}">${r.p1p}</td>
-            <td>${r.p2a}</td><td class="num-green">${r.p2i}</td><td class="${r.p2p ? "cell-pend" : "num-red"}">${r.p2p}</td>
-            <td>${r.p3a}</td><td class="num-green">${r.p3i}</td><td class="${r.p3p ? "cell-pend" : "num-red"}">${r.p3p}</td>
-            <td>${r.p4a}</td><td class="num-green">${r.p4i}</td><td class="${r.p4p ? "cell-pend" : "num-red"}">${r.p4p}</td>
-            <td style="font-weight:700;">${r.totA}</td>
+            <td>${hasMaster ? r.p1a : 0}</td><td class="num-green">${r.p1i}</td><td class="${hasMaster && r.p1p ? "cell-pend" : "num-red"}">${hasMaster ? r.p1p : 0}</td>
+            <td>${hasMaster ? r.p2a : 0}</td><td class="num-green">${r.p2i}</td><td class="${hasMaster && r.p2p ? "cell-pend" : "num-red"}">${hasMaster ? r.p2p : 0}</td>
+            <td>${hasMaster ? r.p3a : 0}</td><td class="num-green">${r.p3i}</td><td class="${hasMaster && r.p3p ? "cell-pend" : "num-red"}">${hasMaster ? r.p3p : 0}</td>
+            <td>${hasMaster ? r.p4a : 0}</td><td class="num-green">${r.p4i}</td><td class="${hasMaster && r.p4p ? "cell-pend" : "num-red"}">${hasMaster ? r.p4p : 0}</td>
+            <td style="font-weight:700;">${hasMaster ? r.totA : 0}</td>
             <td class="num-green">${r.totI}</td>
-            <td class="${r.p13 ? "cell-pend" : "num-red"}">${r.p13}</td>
-            <td class="${r.p4p ? "cell-pend" : "num-red"}">${r.p4p}</td>
-            <td class="cell-pend">${r.totP}</td>
-            <td class="num-green">${r.pct.toFixed(1)}%</td>
+            <td class="${hasMaster && r.p13 ? "cell-pend" : "num-red"}">${hasMaster ? r.p13 : 0}</td>
+            <td class="${hasMaster && r.p4p ? "cell-pend" : "num-red"}">${hasMaster ? r.p4p : 0}</td>
+            <td class="cell-pend">${hasMaster ? r.totP : 0}</td>
+            <td class="num-green">${hasMaster ? (r.pct.toFixed(1) + "%") : "QC Only"}</td>
           </tr>
         `).join("");
 
@@ -542,15 +594,10 @@
           <table class="pmegp" id="pmegpTable">
             <thead>
               <tr>
-                <th rowspan="2">S.No.</th>
-                <th rowspan="2" class="left">Name of Division</th>
-                <th rowspan="2">Region</th>
-                <th colspan="3" class="ph-1">1st Phase</th>
-                <th colspan="3" class="ph-2">2nd Phase</th>
-                <th colspan="3" class="ph-3">3rd Phase</th>
-                <th colspan="3" class="ph-4">4th Phase</th>
-                <th colspan="5" class="ph-sum">Overall Summary</th>
-                <th rowspan="2" class="ph-pct">% Inspected Overall</th>
+                <th rowspan="2">S.No.</th><th rowspan="2" class="left">Name of Division</th><th rowspan="2">Region</th>
+                <th colspan="3" class="ph-1">1st Phase</th><th colspan="3" class="ph-2">2nd Phase</th>
+                <th colspan="3" class="ph-3">3rd Phase</th><th colspan="3" class="ph-4">4th Phase</th>
+                <th colspan="5" class="ph-sum">Overall Summary</th><th rowspan="2" class="ph-pct">% Inspected Overall</th>
               </tr>
               <tr>
                 <th class="ph-1">Alloted</th><th class="ph-1">Inspected</th><th class="ph-1">Pending</th>
@@ -562,48 +609,50 @@
               </tr>
             </thead>
             <tbody>
-              ${bodyHtml || '<tr><td colspan="21" style="padding:18px;">Upload Master Excel/CSV ya QC Summary file upload karein.</td></tr>'}
+              ${bodyHtml || '<tr><td colspan="21" style="padding:18px;">Upload Master Excel/CSV ya QC Summary file.</td></tr>'}
               <tr class="total-row">
-                <td colspan="3" class="left">Grand Total</td>
-                <td colspan="12">-</td>
-                <td>${sumA}</td><td>${sumI}</td><td>${sumP13}</td><td>${sumP4}</td><td>${sumP}</td><td>${overallPct}%</td>
+                <td colspan="3" class="left">Grand Total</td><td colspan="12">-</td>
+                <td>${hasMaster ? sumA : 0}</td><td>${sumI}</td><td>${hasMaster ? sumP13 : 0}</td><td>${hasMaster ? sumP4 : 0}</td><td>${hasMaster ? sumP : 0}</td><td>${hasMaster ? (overallPct + "%") : "QC Only"}</td>
               </tr>
             </tbody>
           </table>
         `;
 
         wrap.querySelectorAll(".div-open").forEach((btn) => {
-          btn.onclick = () => openDivisionModal(btn.dataset.div, rows.find((x) => x.division === btn.dataset.div));
+          btn.onclick = () => {
+            const r = rows.find((x) => x.division === btn.dataset.div);
+            if (!r) return;
+            document.getElementById("modalTitle").textContent = `${r.division} (${r.region}) — ${r.units.length} Units`;
+            document.getElementById("modalBody").innerHTML = `<table class="pmegp"><thead><tr><th>#</th><th>APP_ID</th><th>Phase</th><th>Status</th><th>Inspected By</th><th>Date</th></tr></thead><tbody>` +
+              r.units.slice(0, 500).map((u, i) => `<tr><td>${i + 1}</td><td>${u.appId}</td><td>${u.phase}</td><td>${u._isInsp ? "Inspected" : "Pending"}</td><td>${u._inspMeta.inspBy || "-"}</td><td>${u._inspMeta.date || "-"}</td></tr>`).join("") +
+              `</tbody></table>`;
+            document.getElementById("detailModal").classList.add("open");
+          };
         });
-      }
-
-      function openDivisionModal(div, row) {
-        if (!row) return;
-        document.getElementById("modalTitle").textContent = `${div} (${row.region}) — ${row.units.length} Units`;
-        document.getElementById("modalBody").innerHTML = `<table class="pmegp"><thead><tr><th>#</th><th>APP_ID</th><th>Phase</th><th>Status</th><th>Inspected By</th><th>Date</th></tr></thead><tbody>` +
-          row.units.slice(0, 500).map((u, i) => `<tr><td>${i + 1}</td><td>${u.appId}</td><td>${u.phase}</td><td>${u._isInsp ? "Inspected" : "Pending"}</td><td>${u._inspMeta.inspBy || "-"}</td><td>${u._inspMeta.date || "-"}</td></tr>`).join("") +
-          `</tbody></table>`;
-        document.getElementById("detailModal").classList.add("open");
       }
 
       document.getElementById("masterFileInput").addEventListener("change", async (e) => {
         const f = e.target.files[0];
         if (!f) return;
         try {
-          setStatus(`Loading Master file "${f.name}"...`, false);
-          const { objs, cols } = await parseFile(f);
-          const parsed = parseUnitRecords(objs);
-          masterUnits = parsed.units;
-          hasMasterFile = masterUnits.length > 0;
-          const badge = document.getElementById("masterBadge");
-          badge.className = "master-badge ok";
-          badge.textContent = `Master Loaded (${masterUnits.length} Units) (Rows: ${objs.length}, Cols: ${cols}, Using: "${parsed.idCol}")`;
-          setStatus(`Master loaded successfully (${masterUnits.length} unique units). Ab QC Summary upload karein.`, false);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ units: masterUnits })); } catch (_) {}
+          const { objs } = await parseFile(f);
+          const summary = tryParseSummaryMaster(objs);
+          if (summary) {
+            masterSummaryRows = summary;
+            masterUnits = [];
+            setStatus(`Master Summary loaded (${summary.length} divisions) from "${f.name}".`, false);
+          } else {
+            const parsed = parseRowLevelUnits(objs);
+            masterUnits = parsed.units;
+            masterSummaryRows = null;
+            setStatus(`Master loaded (${masterUnits.length.toLocaleString("en-IN")} units, column "${parsed.idCol}") from "${f.name}".`, false);
+          }
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ masterUnits, masterSummaryRows })); } catch (_) {}
+          updateBadge();
           populateFilters();
           render();
         } catch (err) {
-          setStatus("Error loading Master file: " + err.message, true);
+          setStatus("Master upload error: " + err.message, true);
         }
       });
 
@@ -612,39 +661,35 @@
         if (!f) return;
         document.getElementById("inspFileName").textContent = f.name;
         try {
-          setStatus(`Reading "${f.name}"...`, false);
           const { objs } = await parseFile(f);
-          const parsed = parseUnitRecords(objs);
+          const parsed = parseRowLevelUnits(objs);
+          qcUnits = parsed.units;
           inspectedMap = new Map();
-          parsed.units.forEach((u) => inspectedMap.set(u.appId, { inspBy: u.inspBy || "QC Official", date: u.inspDate || "" }));
-          if (!hasMasterFile) {
-            qcOnlyUnits = parsed.units;
-            setStatus(`QC Summary loaded (${qcOnlyUnits.length} units). Pending &amp; % ke liye <strong>Replace Master File</strong> upload karein.`, false);
-            populateFilters();
+          qcUnits.forEach((u) => inspectedMap.set(u.appId, { inspBy: u.inspBy || "QC Official", date: u.inspDate || "" }));
+          if (!masterUnits.length && !masterSummaryRows) {
+            setStatus(`QC Summary loaded (${qcUnits.length.toLocaleString("en-IN")} units). Exact Pending &amp; % ke liye <strong>Replace Master File</strong> upload karein.`, false);
           } else {
-            setStatus(`Matched ${inspectedMap.size} unique inspection IDs against ${masterUnits.length} Master units.`, false);
+            setStatus(`Matched ${inspectedMap.size.toLocaleString("en-IN")} QC records against Master.`, false);
           }
+          updateBadge();
+          populateFilters();
           render();
         } catch (err) {
-          setStatus("Error loading Inspection file: " + err.message, true);
+          setStatus("QC upload error: " + err.message, true);
         }
       });
 
       document.getElementById("clearMasterCacheBtn").onclick = () => {
         localStorage.removeItem(STORAGE_KEY);
-        masterUnits = []; qcOnlyUnits = []; hasMasterFile = false; inspectedMap = new Map();
-        const badge = document.getElementById("masterBadge");
-        badge.className = "master-badge";
-        badge.textContent = "Master Pending — Upload Master Excel/CSV (26,810 Units)";
-        setStatus("Master reset ho gaya. Nayi file upload karein.", false);
-        render();
+        masterUnits = []; masterSummaryRows = null;
+        updateBadge(); populateFilters(); render();
       };
 
       document.getElementById("clearInspBtn").onclick = () => {
-        inspectedMap = new Map(); qcOnlyUnits = [];
+        qcUnits = []; inspectedMap = new Map();
         document.getElementById("inspFileName").textContent = "No file chosen";
         document.getElementById("inspFileInput").value = "";
-        render();
+        updateBadge(); populateFilters(); render();
       };
 
       document.querySelectorAll("#viewTabs .tab-btn").forEach((btn) => {
@@ -658,11 +703,6 @@
 
       ["regionFilter", "divisionFilter", "sehoreFilter", "hideZeroChk"].forEach((id) => {
         document.getElementById(id).addEventListener("change", render);
-      });
-
-      document.getElementById("phaseUnitsBtn").onclick = () => openDivisionModal("All Filtered Units", {
-        division: "All Filtered Units", region: "Indore Region",
-        units: getActiveUnits().filter((u) => u._isInsp)
       });
 
       document.getElementById("exportExcelBtn").onclick = () => {
@@ -685,18 +725,14 @@
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
-          const parsed = JSON.parse(saved);
-          if (Array.isArray(parsed.units) && parsed.units.length > 0) {
-            masterUnits = parsed.units;
-            hasMasterFile = true;
-            const badge = document.getElementById("masterBadge");
-            badge.className = "master-badge ok";
-            badge.textContent = `Master Loaded (${masterUnits.length} Units)`;
-            populateFilters();
-          }
+          const d = JSON.parse(saved);
+          masterUnits = d.masterUnits || [];
+          masterSummaryRows = d.masterSummaryRows || null;
         }
       } catch (_) {}
 
+      updateBadge();
+      populateFilters();
       render();
     })();
   </script>
